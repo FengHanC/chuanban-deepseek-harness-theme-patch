@@ -1,0 +1,16 @@
+/* 自定义 CSS（可选）——安装后被 Host 半边注入到 DeepSeek Harness 首页。
+   改完保存后刷新页面（Ctrl+R）即可看到效果；删除或清空本文件内容即停用。
+   可用变量示例：
+     var(--dsw-alias-bg-base)           当前皮肤画布底色
+     var(--dsw-alias-state-business-primary)  当前皮肤主强调色
+     var(--dsw-alias-label-primary)     主文字色
+     var(--dsw-alias-border-l2)         二级边框
+     var(--cb-glow)                     皮肤柔光色
+*/
+
+/* 示例：给代码块加一层细描边（取消注释即可生效）
+[class*='_markdown'] pre {
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+}
+*/

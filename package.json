@@ -1,0 +1,42 @@
+{
+  "name": "chuanban-dsh-theme-patch",
+  "version": "1.0.0",
+  "description": "船板（Chuanban）八套肤色 × DeepSeek Harness：基于主题服务与设置插槽的原生主题补丁（Antigravity 版复刻）",
+  "type": "module",
+  "license": "MIT",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "core/themes.json",
+    "cordis.patch.yml",
+    "custom.css",
+    "custom.js",
+    "user/config.json",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "bun build.mjs",
+    "install:patch": "bun install.mjs install",
+    "uninstall:patch": "bun install.mjs uninstall",
+    "status:patch": "bun install.mjs status"
+  }
+}

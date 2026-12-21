@@ -1,0 +1,11 @@
+# 川版主题补丁 —— dsh bundle 声明（可选安装路径）
+#
+# 如果通过 dsh 插件管理器 / `dsh plugin add link:<本目录>` 作为 bundle 安装，
+# 插件管理器会读取本文件并插入下面这一行（双面插件：Host 入口 + 浏览器入口）。
+#
+# 推荐用法仍是 `bun install.mjs install`（或 node install.mjs install）：
+# 它不依赖 pnpm，直接把等价的绝对路径行写入
+#   ~/.dsh/profiles/<profile>/cordis.patch.yml
+- insert:
+    - id: chuanban-theme-patch
+      name: chuanban-dsh-theme-patch

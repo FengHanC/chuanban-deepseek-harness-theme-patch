@@ -1,0 +1,15 @@
+{
+  "_comment": "川版主题补丁的初始配置（仅在 localStorage 尚无记录时作为种子生效；之后以设置页里的选择为准）。字段同时兼容原 Antigravity 版的 preset / darkPreset / channel。quota* 为左下角配额卡片 / Token 统计相关默认值。",
+  "light": "chuanban-morandi-light",
+  "dark": "chuanban-onyx-slate-dark",
+  "auto": true,
+  "typography": true,
+  "polish": true,
+  "quotaCard": true,
+  "quotaStyle": "bar",
+  "quotaWindows": true,
+  "quotaCountdown": false,
+  "quotaDim": true,
+  "quotaAuto": false,
+  "quotaBudget": 0
+}
