@@ -4,7 +4,7 @@
 
 - **8 套肤色皮肤**：莫兰迪矿灰、Absolutely!、素绢浅雾、敦煌古壁、草墨石砚、深海石青、暖纸深色、幽林深色 —— 配色种子取自原仓库 `tokens/themes/*.json`，逐令牌映射为 dsh 的 `--dsw-*` 语义变量（每套 145 个令牌，含 Shiki 语法高亮色）。
 - **零侵入**：不改 `app.asar`、不改 dsh 源码；通过 `cordis.patch.yml` 追加一行 `insert`，走 dsh 官方扩展点：`ctx.theme.register()` / `ctx.theme.setTheme()`、`ctx.slots.register()`（设置页插槽）、`webserver/index-inject`。
-- **设置页原生面板**：`设置 → 通用` 里多出一行「皮肤主题 Chuanban Themes」，8 枚胶囊色卡一点即换；可开关「跟随系统 Auto」「衬线排版 Serif」「细节打磨 Polish」，也可一键「还原原生主题」。
+- **设置页原生面板**：`设置 → 通用` 里多出一行「皮肤主题 Chuanban Themes」，8 枚胶囊色卡固定按 **4 × 2** 两行排列（不随面板宽度或浅/深标签变成 5:3），一点即换；可开关「跟随系统 Auto」「衬线排版 Serif」「细节打磨 Polish」，也可一键「还原原生主题」。
 - **可个性化**：运行时目录里的 `custom.css` / `custom.js` 会被注入首页（对应原版的自定义 CSS/JS 模块）；`user/config.json` 作为首次运行的初始皮肤种子，并兼容原版 `preset / darkPreset / channel` 字段名。
 - **左下角配额卡片**（对应原版 `08b-sidebar-quota.js`）：`sidebar.footer.action` 插槽，显示 DeepSeek 账号余额 + 本机 5h / 7d 滚动窗口 Token 消耗 + 剩余百分比；支持 进度条 / 圆环 / 极简 三种样式、5h 重置倒计时、卡片褪色、按消耗自动刷新、余额预算/预警线；悬停卡片会弹出原版 Antigravity 风格的**明细浮层**（账户余额与基线、5 小时 / 7 天 / 今日消耗、浮层内刷新与「Token 统计 →」）；点击卡片或 ↻ 可打开 / 刷新。dsh 没有订阅制 5h/7d 配额接口，所以百分比基准取「预算（手动设置）」或「本地记录的历史最高余额」。
 - **Token 统计整页**（对应原版 `10-token-analytics.js`）：侧栏新增「Token 统计」入口（`sidebar.panellist` + `main` 插槽），只读扫描本机 `~/.dsh/sessions/**/session*.jsonl.zstd`，聚合出 7 天 / 30 天 / 90 天 / 全部 的总 Token、输入 / 输出、缓存命中率、每日用量、按模型 / 按工作区占比、会话明细（点一行可打开对应会话），以及主会话 / 子会话、近 5 小时 / 7 天 / 今日消耗。
@@ -357,6 +357,10 @@ bun install.mjs install   # 同步到运行时目录并刷新补丁行（幂等�
   - 内容与交互：两张分组卡片（DeepSeek 账号 · 余额 / 本机 Token 消耗 · 只读）共 5 行明细；`账户余额 ¥52.27` 绿条 52.3%（手动预算 ¥100）、`手动预算 剩 52%`；5h / 7d / 今日均为 `0 tokens` 的灰色空条 + 空闲说明；点浮层内刷新按钮：状态徽标变「读取中」、刷新图标 `cb-qt-spin` 旋转、底栏文案「更新中…」→「刚刚更新」，结束后恢复「实时」；点「Token 统计 →」打开统计整页（`x=264, y=40, 1000×772`）并收起浮层；直接点卡片同样打开统计整页且浮层不残留。
   - 主题适配：草墨石砚浅色（浮层近白、内卡白 72% 透、绿条 `#4e9e60`）与深海石青深色（浮层背景 `#20272c`、文字 `#e4e8e9`、绿条 `#8ec0af`）均实测通过，徽标文字用 business 66% 混 label-primary 提对比；截图 13–17。卡片本体的进度条 / 圆环 / 圆点按 `data-level` 切换 绿 / 黄 / 红 / 灰（阈值为剩余 ≤10% 红、≤25% 黄）。
   - 测试注意：Electron 窗口最小化时 `document.visibilityState === 'hidden'`，渲染进程的 `setTimeout` 会被节流到约 1 秒，悬停延迟测试会“时灵时不灵”；CDP 测试前需恢复窗口并开启 `Emulation.setFocusEmulationEnabled`（或直接人工悬停验证）。
+- 皮肤胶囊固定 4 × 2 布局（2026-12-21 补测）：
+  - 问题：原 `.cb-capsule` 为 `flex-wrap: wrap`，面板宽度或字体渲染变化时会从 4:4 变成 5:3。
+  - 修复：面板里改为两个 `.cb-theme-row`（`flex-wrap: nowrap` + `min-width: 0`），分别渲染 `THEMES.slice(0, 4)` 与 `THEMES.slice(4, 8)`；`.cb-name` 增加省略号兜底，`.cb-tag` 不收缩；类名改名为 `.cb-theme-row` 以避开 dsh 宿主已有的 `.cb-row`（配额样式行）。
+  - Web profile（隔离临时 `DSH_HOME` + 无头 Chrome）在视口宽 1500 / 1264 / 1100 / 980 / 820 下分别测 Auto 关 / 开：8 个胶囊始终为 2 行 × 每行 4 个、每行单行不换行、无横向溢出、名称无截断（`scrollWidth <= clientWidth`），点击皮肤切换正常；窄屏（≤960px）自动收紧胶囊间距与色块尺寸。
 
 ---
 

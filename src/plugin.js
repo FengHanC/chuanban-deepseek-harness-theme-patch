@@ -339,8 +339,16 @@ function ChuanbanPanel(props) {
     h(
       'div',
       { className: 'cb-capsule', role: 'group', 'aria-label': '川版皮肤主题' },
-      THEMES.filter((t) => t.colorScheme === 'light').map(chip),
-      THEMES.filter((t) => t.colorScheme === 'dark').map(chip),
+      h(
+        'div',
+        { className: 'cb-theme-row', 'data-row': '0' },
+        THEMES.slice(0, 4).map(chip),
+      ),
+      h(
+        'div',
+        { className: 'cb-theme-row', 'data-row': '1' },
+        THEMES.slice(4, 8).map(chip),
+      ),
     ),
     h(
       'div',

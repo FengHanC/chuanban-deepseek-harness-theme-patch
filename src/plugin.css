@@ -59,8 +59,8 @@
 
 .cb-capsule {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 6px;
   padding: 6px;
   border-radius: 18px;
@@ -68,11 +68,21 @@
   border: 0.5px solid var(--dsw-alias-border-l2);
 }
 
+/* 固定两行、每行 4 个：不随面板宽度变成 5:3（类名避开宿主已有的 .cb-row） */
+.cb-theme-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .cb-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 4px;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 8px 4px 4px;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
@@ -130,16 +140,38 @@
 }
 
 .cb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cb-tag {
+  flex-shrink: 0;
   padding: 0 5px;
   border-radius: 4px;
   font-size: 10px;
   line-height: 14px;
   color: var(--dsw-alias-label-tertiary);
   background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* 窄窗口下进一步收紧主题胶囊间距，保证 4:4 且名称仍完整可读 */
+@media (max-width: 960px) {
+  .cb-theme-row {
+    gap: 4px;
+  }
+  .cb-theme-row .cb-chip {
+    gap: 4px;
+    padding: 4px 5px 4px 4px;
+  }
+  .cb-theme-row .cb-tag {
+    padding: 0 3px;
+  }
+  .cb-theme-row .cb-swatch {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .cb-toggles {
