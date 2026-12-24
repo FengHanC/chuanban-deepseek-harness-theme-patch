@@ -43,6 +43,90 @@ function glassHostProps(on) {
   return on && hasLiquidGlass() ? { 'data-glass-host': '' } : null
 }
 
+/* ── 液态玻璃 sweep 页面转场辅助（从当前皮肤 accent 派生四段波形色） ── */
+function parseCssColor(value) {
+  const text = String(value || '').trim()
+  if (!text) return null
+  const hex = text.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+  if (hex) {
+    let h = hex[1]
+    if (h.length === 3) h = h.replace(/./g, '$&$&')
+    const n = parseInt(h, 16)
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  }
+  const rgb = text.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i)
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+  return null
+}
+function mixColor(a, b, t) {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ]
+}
+function colorToHex(c) {
+  return '#' + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('')
+}
+function sweepPalette() {
+  let raw = ''
+  try {
+    const cs = getComputedStyle(document.body)
+    raw = cs.getPropertyValue('--dsw-alias-state-business-primary') || cs.getPropertyValue('--dsw-alias-brand-primary') || cs.getPropertyValue('--dsw-alias-link')
+  } catch {
+    raw = ''
+  }
+  const base = parseCssColor(raw) || [65, 118, 230]
+  // 与 GlassActionButton 示例的 BLUE 相同的四段读法：deep → vivid → light → pale
+  return [
+    colorToHex(mixColor(base, [6, 10, 18], 0.4)),
+    colorToHex(mixColor(base, [6, 10, 18], 0.04)),
+    colorToHex(mixColor(base, [255, 255, 255], 0.34)),
+    colorToHex(mixColor(base, [255, 255, 255], 0.68)),
+  ]
+}
+const SWEEP_MARK = '__chuanbanGlassSweep'
+
+// 对齐上游 GlassCard 的默认材质参数（glass-card.tsx）：牛奶磨砂 + 径向弯折 + 高光边；
+// 关闭 cursorLight / swell，避免引擎因鼠标移动或点击持续重绘（这是桌面端卡顿的主因）。
+const GLASS_CARD_LAYER = {
+  material: 'clear',
+  surface: 'frosted',
+  tint: 0.85,
+  blur: 3,
+  live: false,
+  swell: false,
+  look: { amount: 0.5, adaptive: true },
+  optics: {
+    bendMode: 'radial',
+    borderColor: '#000000',
+    borderAlpha: 0,
+    borderWidth: 0.95,
+    outlineColor: '#000000',
+    outlineAlpha: 0,
+    outlineWidth: 0.1,
+    frostMix: 1,
+    frostEdge: 1,
+    saturation: 1.5,
+    refraction: 1,
+    bendDepth: 0.7,
+    bendCurve: 12,
+    dispersion: 0,
+    magnify: 0,
+    light: 0,
+    cursorLight: false,
+    shadow: 0,
+    dark: {
+      tintColor: '#282828',
+      tint: 0.62,
+      borderColor: '#ffffff',
+      borderAlpha: 0.45,
+      outlineColor: '#000000',
+      outlineAlpha: 0.17,
+    },
+  },
+}
+
 const STORAGE_KEY = 'chuanban.dsh.theme.v1'
 const QUOTA_META_KEY = 'chuanban.dsh.quota.v1'
 const STYLE_ID = 'chuanban-dsh-theme-patch-style'
@@ -276,21 +360,24 @@ function ChuanbanPanel(props) {
   const gLayer = (opts) => glassNode(glassOn, glassKey, opts)
   const rootRef = React.useRef(null)
 
-  // 液态玻璃开启时，把设置弹窗外层卡片也变成半透明玻璃，让玻璃折射有层次（关闭时还原宿主原样）
+  // 液态玻璃开启时，把设置弹窗整体（role=dialog 的圆角外壳）变成半透明磨砂玻璃；
+// 只改最外层弹窗，内部内容卡片保持透明/自然衔接，避免两层各自叠背景。
   React.useEffect(() => {
     if (!glassOn) return
     const root = rootRef.current
     if (!root) return
-    let node = root.parentElement
-    let modal = null
-    while (node && node !== document.body) {
-      const cs = window.getComputedStyle(node)
-      const radius = parseFloat(cs.borderRadius) || 0
-      if (radius >= 12 && cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
-        modal = node
-        break
+    let modal = root.closest ? root.closest('[role="dialog"], dialog') : null
+    if (!modal) {
+      let node = root.parentElement
+      while (node && node !== document.body) {
+        const cs = window.getComputedStyle(node)
+        const radius = parseFloat(cs.borderRadius) || 0
+        if (radius >= 20 && cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+          modal = node
+          break
+        }
+        node = node.parentElement
       }
-      node = node.parentElement
     }
     if (!modal) return
     modal.classList.add('cb-glass-modal')
@@ -308,7 +395,6 @@ function ChuanbanPanel(props) {
         key: t.id,
         type: 'button',
         className: 'cb-chip',
-        ...gHost,
         'data-on': on ? '1' : '0',
         'data-live': live ? '1' : '0',
         'data-scheme': t.colorScheme,
@@ -316,7 +402,6 @@ function ChuanbanPanel(props) {
         title: t.zhLabel + ' · ' + t.enLabel + '（' + (t.colorScheme === 'dark' ? '深色' : '浅色') + '）',
         onClick: () => props.select(t.id),
       },
-      gLayer({ surface: 'hybrid', swell: true }),
       h(
         'span',
         {
@@ -345,12 +430,10 @@ function ChuanbanPanel(props) {
         key,
         type: 'button',
         className: 'cb-toggle',
-        ...gHost,
         'data-on': on ? '1' : '0',
         'aria-pressed': on ? 'true' : 'false',
         onClick,
       },
-      gLayer({ surface: 'hybrid', swell: true }),
       h('i', { className: 'cb-led' }),
       label,
     )
@@ -362,12 +445,10 @@ function ChuanbanPanel(props) {
         key: value,
         type: 'button',
         className: 'cb-seg',
-        ...gHost,
         'data-on': st.quotaStyle === value ? '1' : '0',
         'aria-pressed': st.quotaStyle === value ? 'true' : 'false',
         onClick: () => props.setQuota({ quotaStyle: value }),
       },
-      gLayer({ surface: 'hybrid', swell: true }),
       label,
     )
 
@@ -388,7 +469,7 @@ function ChuanbanPanel(props) {
     h(
       'div',
       { className: 'cb-capsule', role: 'group', 'aria-label': '川版皮肤主题', ...gHost },
-      gLayer({ surface: 'hybrid', swell: false }),
+      gLayer(GLASS_CARD_LAYER),
       h(
         'div',
         { className: 'cb-theme-row', 'data-row': '0' },
@@ -484,17 +565,6 @@ function ChuanbanPanel(props) {
 function QuotaPopover(props) {
   const { vm, popRef, pos, onEnter, onLeave, onRefresh, openStats } = props
   const { st, now, loading, balance: bal, analytics: an, report } = vm
-  const glassOn = !!vm.glassOn && hasLiquidGlass()
-  const glassKey = vm.glassKey || 'qt'
-  const posLeft = pos ? pos.left : -1
-  const posTop = pos ? pos.top : -1
-
-  // 浮层落位后通知玻璃层重新测量（fixed 定位的 left/top 变化不会触发 ResizeObserver）
-  React.useEffect(() => {
-    if (!glassOn) return
-    const el = popRef && popRef.current
-    if (el && typeof Event === 'function') el.dispatchEvent(new Event('glass-measure'))
-  }, [posLeft, posTop, glassOn, glassKey])
   const { amount, currency, ratio, remainPct, balanceText, budget, w5, w7, today, total30 } = vm
   const sym = currencySymbol(currency)
 
@@ -551,7 +621,6 @@ function QuotaPopover(props) {
     {
       ref: popRef,
       className: 'cb-qt',
-      ...glassHostProps(glassOn),
       role: 'dialog',
       'aria-label': '账户与用量明细',
       'data-open': '1',
@@ -561,7 +630,6 @@ function QuotaPopover(props) {
       onMouseEnter: onEnter,
       onMouseLeave: onLeave,
     },
-    glassNode(glassOn, 'qt-' + glassKey, { surface: 'hybrid', swell: false }),
     h(
       'div',
       { className: 'cb-qt-head' },
@@ -913,7 +981,7 @@ function QuotaCard(props) {
         schedulePopClose()
       },
     },
-    glassNode(glassOn, 'card-' + glassKey, { surface: 'hybrid', swell: false }),
+    glassNode(glassOn, 'card-' + glassKey, GLASS_CARD_LAYER),
     h('div', { className: 'cb-quota-main' }, body),
     h(
       'button',
@@ -979,7 +1047,7 @@ function StatCard(props) {
   return h(
     'div',
     { className: 'cb-stat-card', ...glassHostProps(glassOn) },
-    glassNode(glassOn, 'stat-' + props.label + '-' + glassKey, { surface: 'hybrid', swell: false }),
+    glassNode(glassOn, 'stat-' + props.label + '-' + glassKey, GLASS_CARD_LAYER),
     h('div', { className: 'cb-stat-top' }, h('span', { className: 'cb-stat-label' }, props.label), props.delta || null),
     h('div', { className: 'cb-stat-value', title: props.title || String(props.value) }, props.display),
     h('div', { className: 'cb-stat-sub' }, props.sub),
@@ -1449,6 +1517,126 @@ function apply(ctx) {
     syncDom()
   }
 
+  /* ── 液态玻璃开启时：主面板 / 会话切换走 sweep 全屏波浪转场 ─────────── */
+  let sweepGestureEl = null
+  let sweepGestureAt = 0
+  const onSweepPointerDown = (event) => {
+    sweepGestureEl = null
+    if (!state.glass || !view?.activeSkinId) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    const target = event.target
+    if (!(target instanceof Element)) return
+    // 设置弹窗内的按钮（例如「打开 Token 统计」）不作为波形起点，改从画面中心展开
+    if (target.closest('[role="dialog"], [aria-modal="true"]')) return
+    sweepGestureEl = target.closest('button, a, [role="button"], [role="tab"], [role="menuitem"], [role="option"], .cb-quota') || target
+    sweepGestureAt = performance.now()
+  }
+  const takeSweepTarget = () => {
+    const el = sweepGestureEl
+    sweepGestureEl = null
+    if (!el || !el.isConnected || performance.now() - sweepGestureAt > 1500) return null
+    const rect = el.getBoundingClientRect()
+    if (rect.width < 2 || rect.height < 2) return null
+    return el
+  }
+  const afterDomPaint = () => new Promise((resolve) => {
+    if (typeof requestAnimationFrame !== 'function') {
+      setTimeout(resolve, 0)
+      return
+    }
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  })
+  const playGlassSweep = (navigate) => {
+    try {
+      if (!state.glass || !view?.activeSkinId || typeof document === 'undefined') return navigate()
+      if (!hasLiquidGlass() || typeof LIQUID_GLASS.sweepPage !== 'function') return navigate()
+      if (typeof document.startViewTransition !== 'function' || document.hidden) return navigate()
+      if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return navigate()
+      if (document.documentElement.hasAttribute('data-sweep')) return navigate()
+      const target = takeSweepTarget()
+      let geometry = null
+      if (target && typeof LIQUID_GLASS.sweepFrom === 'function') {
+        try {
+          geometry = LIQUID_GLASS.sweepFrom(target, 'center')
+        } catch {
+          geometry = null
+        }
+      }
+      if (!geometry) {
+        geometry = {
+          at: { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) },
+          from: 'center',
+        }
+      }
+      let ran = false
+      let result
+      const change = () => {
+        ran = true
+        result = navigate()
+        if (result && typeof result.then === 'function') return result.then(() => afterDomPaint())
+        return afterDomPaint()
+      }
+      let played = false
+      try {
+        played = LIQUID_GLASS.sweepPage(Object.assign({}, geometry, {
+          colors: sweepPalette(),
+          work: Promise.resolve(),
+          change,
+          // 页面切换的节奏：中心圆环约 1.4s 扫过整屏（上游默认 4.2s 偏慢，不适合每次导航）
+          tune: {
+            wave: {
+              anticipation: 0.12,
+              travel: 1.5,
+              rimFade: 1.2,
+              hairlineLinger: 0.45,
+              hairlineFade: 1.2,
+              particleLife: 1.15,
+            },
+          },
+        }))
+      } catch (error) {
+        played = false
+        console.warn('[chuanban-theme] sweep 播放失败，直接切换页面', error)
+      }
+      if (!played && !ran) return navigate()
+      return result
+    } catch (error) {
+      console.warn('[chuanban-theme] sweep 不可用，直接切换页面', error)
+      return navigate()
+    }
+  }
+  const installGlassSweep = () => {
+    if (typeof document === 'undefined') return
+    const layout = safeGet('layout')
+    if (!layout || typeof layout.selectPanel !== 'function') return
+    let rec = layout[SWEEP_MARK]
+    if (!rec) {
+      const orig = layout.selectPanel
+      const stateRef = { handler: null }
+      const wrapped = function (panelId) {
+        const handler = stateRef.handler
+        if (handler) return handler(() => orig.call(layout, panelId))
+        return orig.call(layout, panelId)
+      }
+      try {
+        layout.selectPanel = wrapped
+        rec = { orig, wrapped, stateRef }
+        Object.defineProperty(layout, SWEEP_MARK, { value: rec, configurable: true })
+      } catch (error) {
+        console.warn('[chuanban-theme] 无法安装 sweep 页面转场钩子', error)
+        return
+      }
+    }
+    const handler = (navigate) => playGlassSweep(navigate)
+    rec.stateRef.handler = handler
+    document.addEventListener('pointerdown', onSweepPointerDown, true)
+    return () => {
+      document.removeEventListener('pointerdown', onSweepPointerDown, true)
+      if (rec.stateRef.handler === handler) rec.stateRef.handler = null
+      sweepGestureEl = null
+    }
+  }
+
   /** 外部（Host 设置回灌）把偏好冲回内置值时，排队重新应用目标皮肤 */
   const queueReassert = () => {
     if (reassertQueued) return
@@ -1716,6 +1904,10 @@ function apply(ctx) {
   emit()
   applySkin()
   syncQuotaAuto()
+
+  // 5.5) 液态玻璃开启时：包装 layout.selectPanel（面板切换 / 打开会话 / 新建会话都会经过这里），
+  //      先播放 sweep 全屏波浪，再在波浪后面把页面切过去；关闭玻璃或环境不支持时原样直接切换。
+  ctx.effect(() => installGlassSweep(), 'chuanban-theme: glass sweep transitions')
 
   // 6) 插件卸载时：若当前仍是我们注册的皮肤，恢复到进入前的内置偏好，避免指针悬空
   ctx.effect(() => () => {

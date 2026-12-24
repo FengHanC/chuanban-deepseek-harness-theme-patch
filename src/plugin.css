@@ -1594,133 +1594,418 @@ body[data-ds-dark-theme] .cb-qt {
   color: var(--dsw-alias-label-caption);
 }
 /* ── 15. 液态玻璃开关（Liquid Glass，8 套皮肤通用，全部取当前主题令牌） ── */
-/* 氛围底色：叠在宿主原背景之上，不改布局；配合插件内的 WebGL 玻璃层。 */
+/* 设计思路：对齐 bilalgursen/liquid-glass 的 GlassCard / Tabs 质感——
+   ① 大块卡片（设置面板外壳、配额卡片、Token 数字卡）用 MILKY 磨砂玻璃：半透明底 + 模糊 + 高光边 + 柔影；
+   ② 卡片内的小控件（皮肤胶囊、开关、分段按钮）不再各自挂 WebGL 玻璃层（此前 20+ 个 canvas 会逐个快照 DOM，
+      在桌面端表现为卡顿、边缘相互叠压发糊），改成玻璃轨道 + 干净的高光药丸透镜（类似官方 Tabs 的选中态），
+      用纯 CSS 呈现，零额外绘制开销。 */
 body[data-chuanban-glass='1'] {
   background-image:
-    radial-gradient(1100px 560px at 8% -10%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent), transparent 62%),
-    radial-gradient(900px 540px at 100% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent), transparent 60%),
-    radial-gradient(900px 620px at 50% 110%, color-mix(in srgb, var(--dsw-alias-link) 11%, transparent), transparent 65%);
+    radial-gradient(1100px 560px at 8% -10%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent), transparent 62%),
+    radial-gradient(900px 540px at 100% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent), transparent 60%),
+    radial-gradient(900px 620px at 50% 110%, color-mix(in srgb, var(--dsw-alias-link) 10%, transparent), transparent 65%);
   background-attachment: fixed;
 }
 
 body[data-chuanban-glass='1'] .cb-stats {
   background:
-    radial-gradient(900px 460px at 8% -8%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent), transparent 62%),
-    radial-gradient(760px 480px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent), transparent 60%),
-    radial-gradient(820px 560px at 55% 108%, color-mix(in srgb, var(--dsw-alias-link) 10%, transparent), transparent 66%),
+    radial-gradient(900px 460px at 8% -8%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent), transparent 62%),
+    radial-gradient(760px 480px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 9%, transparent), transparent 60%),
+    radial-gradient(820px 560px at 55% 108%, color-mix(in srgb, var(--dsw-alias-link) 9%, transparent), transparent 66%),
     var(--dsw-alias-bg-base);
 }
 
-/* 设置弹窗外层卡片玻璃化（仅在液态玻璃开启且面板挂载时由组件加类，关闭即移除） */
+/* ── 设置弹窗外壳：磨砂玻璃对话框（官方 GlassDialog / GlassCard 的牛奶玻璃质感） ── */
 body[data-chuanban-glass='1'] .cb-glass-modal {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 84%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent)) !important;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l3) 62%, transparent) !important;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.62), transparent 56%),
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, transparent), transparent 72%),
+    linear-gradient(155deg, var(--dsw-alias-bg-layer-1), var(--dsw-alias-bg-layer-2)) !important;
+  border: 1px solid color-mix(in srgb, #ffffff 76%, var(--dsw-alias-border-l3)) !important;
   box-shadow:
-    0 26px 90px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 62%, transparent) !important;
-  backdrop-filter: blur(30px) saturate(1.45);
-  -webkit-backdrop-filter: blur(30px) saturate(1.45);
+    0 28px 80px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent),
+    0 6px 18px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05) !important;
+  /* 不再用 backdrop-filter：大面板实时模糊会让鼠标悬停也持续重合成，桌面端明显掉帧；
+     半透明牛奶底 + 渐变高光 + 内描边已经能还原官方 GlassCard 的观感，且只走普通合成。 */
 }
 body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-glass-modal {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 64%, transparent)) !important;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 56%),
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent), transparent 72%),
+    linear-gradient(155deg, var(--dsw-alias-bg-layer-1), var(--dsw-alias-bg-layer-2)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow:
-    0 28px 90px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent) !important;
+    0 30px 90px rgba(0, 0, 0, 0.5),
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32) !important;
 }
 
-/* WebGL 玻璃尚未就绪 / 无 WebGL2 时的 CSS 回退玻璃外观（就绪后由 GLASS_CSS 让位给 canvas） */
+/* ── WebGL 玻璃宿主（设置胶囊轨道 / 配额卡片 / Token 统计数字卡）在首帧前的 CSS 回退外观 ── */
 body[data-chuanban-glass='1'] .cb-capsule,
 body[data-chuanban-glass='1'] .cb-quota,
-body[data-chuanban-glass='1'] .cb-qt {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 64%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 38%, transparent));
-  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 82%, transparent);
+body[data-chuanban-glass='1'] .cb-stat-card {
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.62), transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 97%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 94%, transparent));
+  border: 1px solid color-mix(in srgb, #ffffff 68%, var(--dsw-alias-border-l3));
   box-shadow:
-    0 12px 34px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 52%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    0 12px 32px color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent),
+    0 2px 6px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-capsule,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-quota,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-stat-card {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.08), transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 97%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 94%, transparent));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-body[data-chuanban-glass='1'] .cb-chip,
-body[data-chuanban-glass='1'] .cb-toggle,
-body[data-chuanban-glass='1'] .cb-seg,
+/* 配额卡片自带 overflow:hidden（柔光扫过要裁切），会裁掉 GlassLayer 自己绘制的投影，这里补回外层柔影 */
+body[data-chuanban-glass='1'] .cb-quota[data-glass-host][data-glass-ready] {
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent),
+    0 2px 6px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent) !important;
+}
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-quota[data-glass-host][data-glass-ready] {
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.46),
+    0 2px 6px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* 液态玻璃开启时，数字卡和主题轨道用更圆的卡片圆角，贴近官方 GlassCard */
+body[data-chuanban-glass='1'] .cb-stat-card {
+  border-radius: 18px;
+}
+
+/* ── 皮肤胶囊：玻璃轨道 + 选中态高光透镜（不再给每个胶囊单独挂玻璃） ── */
+body[data-chuanban-glass='1'] .cb-chip {
+  border-color: transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--dsw-alias-label-secondary) 94%, transparent);
+  box-shadow: none;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] .cb-chip:hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 54%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+body[data-chuanban-glass='1'] .cb-chip[data-on='1'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, rgba(255, 255, 255, 0.7));
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent),
+    0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+body[data-chuanban-glass='1'] .cb-chip:active {
+  transform: scale(0.975);
+}
+
+body[data-chuanban-glass='1'] .cb-chip[data-on='1'] .cb-tag {
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip {
+  color: color-mix(in srgb, var(--dsw-alias-label-secondary) 92%, transparent);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip:hover {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip[data-on='1'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.09));
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 45%, rgba(255, 255, 255, 0.12));
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip[data-on='1'] .cb-tag {
+  background: rgba(255, 255, 255, 0.10);
+}
+
+/* ── 开关：磨砂小胶囊（高光边 + 轻投影，不做实时背景模糊） ── */
+body[data-chuanban-glass='1'] .cb-toggle {
+  border-color: color-mix(in srgb, #ffffff 62%, var(--dsw-alias-border-l3));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  color: color-mix(in srgb, var(--dsw-alias-label-secondary) 92%, transparent);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] .cb-toggle:hover {
+  color: var(--dsw-alias-label-primary);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.48));
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-chuanban-glass='1'] .cb-toggle[data-on='1'] {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 40%, rgba(255, 255, 255, 0.6));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 15%, rgba(255, 255, 255, 0.9)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 9%, rgba(255, 255, 255, 0.68))
+  );
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 3px 9px color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+body[data-chuanban-glass='1'] .cb-toggle:active {
+  transform: scale(0.975);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-toggle {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.045));
+  color: var(--dsw-alias-label-secondary);
+  box-shadow:
+    0 2px 7px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-toggle:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  box-shadow:
+    0 4px 11px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-toggle[data-on='1'] {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 52%, rgba(255, 255, 255, 0.12));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, rgba(44, 50, 57, 0.78)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, rgba(28, 32, 37, 0.64))
+  );
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* ── 分段控件（配额样式）：玻璃滑轨 + 白色高光选中透镜（对应官方 Tabs） ── */
+body[data-chuanban-glass='1'] .cb-segs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.18));
+  border-color: color-mix(in srgb, #ffffff 58%, transparent);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+body[data-chuanban-glass='1'] .cb-seg {
+  color: color-mix(in srgb, var(--dsw-alias-label-secondary) 94%, transparent);
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] .cb-seg:hover {
+  color: var(--dsw-alias-label-primary);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 42%, transparent);
+}
+
+body[data-chuanban-glass='1'] .cb-seg[data-on='1'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.78));
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 2px 7px color-mix(in srgb, var(--dsw-alias-label-primary) 13%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-segs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-seg:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-seg[data-on='1'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.09));
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* ── 次级按钮 / 输入框：保持克制，只加玻璃描边与内高光，不再堆叠折射 ── */
 body[data-chuanban-glass='1'] .cb-reset,
 body[data-chuanban-glass='1'] .cb-linkbtn,
-body[data-chuanban-glass='1'] .cb-btn,
-body[data-chuanban-glass='1'] .cb-range-btn[data-on='1'] {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 46%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 26%, transparent));
-  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 78%, transparent);
+body[data-chuanban-glass='1'] .cb-btn {
+  border-radius: 8px;
+  color: var(--dsw-alias-label-secondary);
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body[data-chuanban-glass='1'] .cb-reset:hover,
+body[data-chuanban-glass='1'] .cb-linkbtn:hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 56%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+body[data-chuanban-glass='1'] .cb-btn {
+  border-color: color-mix(in srgb, #ffffff 55%, var(--dsw-alias-border-l3));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #ffffff 42%, transparent),
-    0 2px 8px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+    0 2px 6px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
 }
 
-body[data-chuanban-glass='1'] .cb-chip[data-glass-host][data-glass-ready][data-on='1'],
-body[data-chuanban-glass='1'] .cb-toggle[data-glass-host][data-glass-ready][data-on='1'],
-body[data-chuanban-glass='1'] .cb-seg[data-glass-host][data-glass-ready][data-on='1'] {
-  outline: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 58%, transparent);
-  outline-offset: -1px;
+body[data-chuanban-glass='1'] .cb-btn-primary {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 55%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 88%, #ffffff),
+    var(--dsw-alias-state-business-primary)
+  );
+  color: var(--dsw-alias-label-on-business, #ffffff);
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--dsw-alias-state-business-primary) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
 
+body[data-chuanban-glass='1'] .cb-budget input,
+body[data-chuanban-glass='1'] .cb-range-btn {
+  border-color: color-mix(in srgb, #ffffff 52%, var(--dsw-alias-border-l3));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.34));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+body[data-chuanban-glass='1'] .cb-range-btn[data-on='1'] {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 40%, rgba(255, 255, 255, 0.6));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 15%, rgba(255, 255, 255, 0.9)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, rgba(255, 255, 255, 0.66))
+  );
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 2px 7px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-btn,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-budget input,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-range-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-range-btn[data-on='1'] {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 52%, rgba(255, 255, 255, 0.12));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, rgba(44, 50, 57, 0.78)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, rgba(28, 32, 37, 0.64))
+  );
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* ── 配额悬停明细浮层：纯 CSS 磨砂玻璃（瞬开、无 canvas，不再有滚动条裁切问题） ── */
 body[data-chuanban-glass='1'] .cb-qt {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
-}
-
-/* GlassLayer 的 canvas 会比宿主四周各外扩约 32px 用于折射/回弹；浮层开启玻璃时裁掉外扩部分，避免出现滚动条 */
-body[data-chuanban-glass='1'] .cb-qt[data-glass-host] {
-  overflow: hidden;
+  --cb-qt-bg: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent);
+  --cb-qt-card-bg: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 56%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 64%, var(--dsw-alias-border-l3));
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.62), transparent 56%),
+    linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 98%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 96%, transparent));
+  box-shadow:
+    0 18px 46px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent),
+    0 4px 12px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05);
 }
 
 body[data-chuanban-glass='1'] .cb-qt-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
-  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 72%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 38%, transparent);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.36));
+  border-color: color-mix(in srgb, #ffffff 64%, var(--dsw-alias-border-l2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 1px 3px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
 }
 
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt {
+  --cb-qt-bg: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 76%, transparent);
+  --cb-qt-card-bg: color-mix(in srgb, var(--dsw-alias-bg-base) 46%, transparent);
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.09), transparent 56%),
+    linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 98%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 95%, transparent));
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.52),
+    0 4px 12px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.24);
+}
+
+/* ── 弹窗 / 统计页内的次级卡片：半透明牛奶玻璃层（不再叠 backdrop-filter，避免嵌套模糊拖慢合成） ── */
 body[data-chuanban-glass='1'] .cb-panel,
 body[data-chuanban-glass='1'] .cb-facts,
 body[data-chuanban-glass='1'] .cb-stats-state {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 66%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 40%, transparent));
-  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 78%, transparent);
+  border-radius: 16px;
+  border-color: color-mix(in srgb, #ffffff 55%, var(--dsw-alias-border-l2));
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.54), rgba(255, 255, 255, 0.28));
   box-shadow:
-    0 12px 32px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    0 6px 20px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-panel,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-facts,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-stats-state {
+  border-color: rgba(255, 255, 255, 0.10);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 body[data-chuanban-glass='1'] .cb-quota::before {
   background: linear-gradient(
     115deg,
-    transparent 16%,
-    color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent) 46%,
-    color-mix(in srgb, #ffffff 12%, transparent) 56%,
+    transparent 18%,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent) 46%,
+    rgba(255, 255, 255, 0.16) 56%,
     transparent 76%
   );
-}
-
-/* 深色皮肤：降低白色内高光与背景不透明度，保持玻璃层次 */
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-capsule,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-quota,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-panel,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-facts,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-stats-state,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent);
-}
-
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-toggle,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-seg,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-reset,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-linkbtn,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-btn,
-body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-range-btn[data-on='1'] {
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent),
-    0 2px 10px rgba(0, 0, 0, 0.28);
 }

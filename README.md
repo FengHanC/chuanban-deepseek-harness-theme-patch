@@ -5,7 +5,7 @@
 - **8 套肤色皮肤**：莫兰迪矿灰、Absolutely!、素绢浅雾、敦煌古壁、草墨石砚、深海石青、暖纸深色、幽林深色 —— 配色种子取自原仓库 `tokens/themes/*.json`，逐令牌映射为 dsh 的 `--dsw-*` 语义变量（每套 145 个令牌，含 Shiki 语法高亮色）。
 - **零侵入**：不改 `app.asar`、不改 dsh 源码；通过 `cordis.patch.yml` 追加一行 `insert`，走 dsh 官方扩展点：`ctx.theme.register()` / `ctx.theme.setTheme()`、`ctx.slots.register()`（设置页插槽）、`webserver/index-inject`。
 - **设置页原生面板**：`设置 → 通用` 里多出一行「皮肤主题 Chuanban Themes」，8 枚胶囊色卡固定按 **4 × 2** 两行排列（不随面板宽度或浅/深标签变成 5:3），一点即换；可开关「跟随系统 Auto」「衬线排版 Serif」「细节打磨 Polish」「液态玻璃 Glass」，也可一键「还原原生主题」。
-- **液态玻璃 Glass 开关（可选）**：默认关闭，状态随其它偏好一起持久化。开启后**不新增第 9 套皮肤**，而是让现有 8 套皮肤全部叠加上液态玻璃材质：全局氛围底色、胶囊/按钮/面板的玻璃高光与描边；设置面板的胶囊、开关、分段控件，左下角配额卡片、悬停明细浮层，以及 Token 统计页的 4 张数字卡，都由引入自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) 的 WebGL2 `GlassLayer` 引擎渲染真实折射与高光；设置弹窗外壳也会变为半透明玻璃。关闭后 canvas、DOM 属性与玻璃类即时移除，8 套皮肤恢复原样。WebGL2 不可用时自动退化为纯 CSS 玻璃外观。
+- **液态玻璃 Glass 开关（可选）**：默认关闭，状态随其它偏好一起持久化。开启后**不新增第 9 套皮肤**，而是让现有 8 套皮肤全部叠加上液态玻璃材质：全局氛围底色、玻璃高光与描边；设置面板的胶囊轨道、左下角配额卡片、Token 统计页的 4 张数字卡使用引入自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) 的 WebGL2 `GlassLayer`，并采用其 `GlassCard` 同款牛奶玻璃参数（径向弯折、磨砂、1.5× 饱和度、高光边，且关闭跟随鼠标的 `cursorLight` 以免持续重绘）；皮肤胶囊选中态、开关、分段按钮用玻璃轨道 + 高光透镜的纯 CSS 呈现，避免几十个 canvas 同时快照 DOM 造成卡顿；悬停明细浮层与设置弹窗外壳为无 `backdrop-filter` 的牛奶玻璃渐变。关闭后 canvas、DOM 属性与玻璃类即时移除，8 套皮肤恢复原样。WebGL2 不可用时卡片自动退化为近不透明的 CSS 玻璃外观。
 - **可个性化**：运行时目录里的 `custom.css` / `custom.js` 会被注入首页（对应原版的自定义 CSS/JS 模块）；`user/config.json` 作为首次运行的初始皮肤种子，并兼容原版 `preset / darkPreset / channel` 字段名。
 - **左下角配额卡片**（对应原版 `08b-sidebar-quota.js`）：`sidebar.footer.action` 插槽，显示 DeepSeek 账号余额 + 本机 5h / 7d 滚动窗口 Token 消耗 + 剩余百分比；支持 进度条 / 圆环 / 极简 三种样式、5h 重置倒计时、卡片褪色、按消耗自动刷新、余额预算/预警线；悬停卡片会弹出原版 Antigravity 风格的**明细浮层**（账户余额与基线、5 小时 / 7 天 / 今日消耗、浮层内刷新与「Token 统计 →」）；点击卡片或 ↻ 可打开 / 刷新。dsh 没有订阅制 5h/7d 配额接口，所以百分比基准取「预算（手动设置）」或「本地记录的历史最高余额」。
 - **Token 统计整页**（对应原版 `10-token-analytics.js`）：侧栏新增「Token 统计」入口（`sidebar.panellist` + `main` 插槽），只读扫描本机 `~/.dsh/sessions/**/session*.jsonl.zstd`，聚合出 7 天 / 30 天 / 90 天 / 全部 的总 Token、输入 / 输出、缓存命中率、每日用量、按模型 / 按工作区占比、会话明细（点一行可打开对应会话），以及主会话 / 子会话、近 5 小时 / 7 天 / 今日消耗。
@@ -79,11 +79,13 @@
 
 ![桌面版 设置页 配额分区](docs/screenshots/12-desktop-settings-quota.png)
 
-开启「液态玻璃 Glass」后的设置面板（浅色皮肤「莫兰迪矿灰」/ 深色皮肤「深海石青」，8 枚胶囊仍为 4 × 2，开关与胶囊由 WebGL2 玻璃层渲染）：
+开启「液态玻璃 Glass」后的效果（浅色皮肤「莫兰迪矿灰」/ 深色皮肤「深海石青」，8 枚胶囊仍为 4 × 2；胶囊轨道与统计数字卡为 WebGL2 磨砂玻璃，胶囊选中态/开关为 CSS 高光透镜，悬停明细为纯 CSS 牛奶玻璃）：
 
 ![液态玻璃 浅色设置面板](docs/screenshots/18-settings-glass-light.png)
 
 ![液态玻璃 深色设置面板](docs/screenshots/19-settings-glass-dark.png)
+
+![液态玻璃 配额悬停明细](docs/screenshots/20-glass-quota-hover.png)
 
 ---
 
@@ -180,7 +182,7 @@ bun install.mjs --help
 - **跟随系统 Auto**：开启时（默认）系统浅色用「浅色槽位」的皮肤、系统深色用「深色槽位」的皮肤，系统切换时自动跟随；此时点选浅色卡会改浅色槽位，点选深色卡会改深色槽位。若当前系统模式与你点的卡片不一致，则自动退出 Auto 并把该皮肤固定显示。
 - **衬线排版 Serif**：`editorial-serif` 的皮肤生效时，给会话正文 Markdown 切衬线字体栈（`native-sans` 的草墨石砚、幽林深色不切）。
 - **细节打磨 Polish**：柔光背景、选区色、圆角滚动条、`accent-color`、链接下划线、引用左边线。
-- **液态玻璃 Glass**：开启后给当前所有 8 套皮肤叠加液态玻璃材质（氛围底色、设置面板的胶囊 / 开关 / 分段按钮、配额卡片与悬停明细、统计页数字卡、设置弹窗半透明外壳）；关闭即恢复原皮肤样式。默认关闭，需要浏览器支持 WebGL2。
+- **液态玻璃 Glass**：开启后给当前所有 8 套皮肤叠加液态玻璃材质（氛围底色、胶囊轨道与选中透镜、开关、分段按钮、配额卡片与悬停明细、统计页数字卡、设置弹窗外壳的玻璃光泽）；关闭即恢复原皮肤样式。默认关闭，卡片折射需要浏览器支持 WebGL2。
 - **还原原生主题**：立即移除皮肤与排版/打磨/玻璃属性，恢复 dsh 原生外观（再次点任意皮肤即可回来）。
 
 选择会记在 `localStorage`（key：`chuanban.dsh.theme.v1`），刷新/重开不丢。配额卡片相关的选择也记在同一个键里；历史最高余额另存于 `chuanban.dsh.quota.v1`（各币种 `peaks`，用于「剩余百分比」基准）。
@@ -285,7 +287,7 @@ Host 半边 `lib/index.js`：`ctx.on('webserver/index-inject', table => …)`，
 2. `ctx.slots.inject('settings.general.item', () => ctx.slots.register({ name: 'settings.general.item', id: 'chuanban-theme', order: 12, inject: () => face }, ChuanbanPanel))` 在设置通用页加一行面板（组件用 `React.useSyncExternalStore` 订阅插件内状态）；
 3. `ctx.theme.setTheme(id)` 切换当前主题，dsh 官方 presenter 会把 `snapshot.active.tokens` 以 `body` 内联 CSS 变量写入，并按 `colorScheme` 切 `body[data-ds-dark-theme]` 与 `html[data-ds-theme-source]`；
 4. `theme/change` 事件里同步 `body[data-chuanban-skin]` / `data-chuanban-typo` / `data-chuanban-polish` / `data-chuanban-glass`，供 `plugin.css` 排版、打磨与液态玻璃规则使用；
-5. 液态玻璃（`state.glass === true` 且当前是 8 套皮肤之一）：`body[data-chuanban-glass="1"]` 启用第 15 节全局氛围色与玻璃回退样式；设置面板的 `.cb-capsule` / 8 个 `.cb-chip` / 9 个 `.cb-toggle` / 3 个 `.cb-seg`、配额卡片 `.cb-quota`、悬停浮层 `.cb-qt`、统计页 4 张 `.cb-stat-card` 挂载 `GlassLayer`（vendor 自 `bilalgursen/liquid-glass` 的 WebGL2 材质引擎，`GlassLayer` 的 key 绑定当前皮肤以在切肤时重建）；设置弹窗外层祖先卡片临时加 `.cb-glass-modal` 变为半透明玻璃。关闭时 React 卸载 canvas 并同步移除 `data-glass-host`、`body` 属性与 `.cb-glass-modal`；
+5. 液态玻璃（`state.glass === true` 且当前是 8 套皮肤之一）：`body[data-chuanban-glass="1"]` 启用第 15 节全局氛围色与玻璃回退样式；仅 3 类「卡片型」宿主挂载 `GlassLayer`——设置面板的 `.cb-capsule` 轨道、配额卡片 `.cb-quota`、统计页 4 张 `.cb-stat-card`（参数常量 `GLASS_CARD_LAYER` 对齐上游 `GlassCard`，`swell:false` + `cursorLight:false` 保持静态低开销）；8 个 `.cb-chip` / 9 个 `.cb-toggle` / 3 个 `.cb-seg` 不再挂 canvas，改为玻璃轨道 + CSS 高光透镜；`.cb-qt` 悬停浮层为纯 CSS 牛奶玻璃（无 canvas，不会被外扩 canvas 挤出滚动条）；设置弹窗通过 `root.closest('[role="dialog"], dialog')` 找到最外层圆角外壳并加 `.cb-glass-modal`（近不透明渐变 + 径向高光 + 内描边，不用 `backdrop-filter` 避免悬停时整块模糊重合成）；关闭时 React 卸载 canvas 并同步移除 `data-glass-host`、`body` 属性与 `.cb-glass-modal`；
 6. `ctx.slots.register({ name: 'sidebar.footer.action', id: 'chuanban-quota', order: 30, inject: () => quotaFace }, QuotaCard)` 在侧栏底部（账号卡片上方）渲染配额卡片；
 7. `ctx.slots.register({ name: 'sidebar.panellist', id: 'chuanban-stats', order: 30, label: () => 'Token 统计' })` + `ctx.slots.register({ name: 'main', key: 'chuanban-stats', inject: () => statsFace }, ChuanbanStatsPage)` 注册侧栏入口与整页视图，切换用 `ctx.layout.selectPanel('chuanban-stats')`，点会话行用 `ctx.uiWorkspace.openSession(id)`；统计页也订阅主题 store，用于在开关液态玻璃或切肤时同步重建数字卡的玻璃层。
 
@@ -325,9 +327,9 @@ chuanban-deepseek-harness-theme-patch/
 │     ├─ liquid-glass/       # 引入自 bilalgursen/liquid-glass 的材质引擎子集（engine.ts / glass-layer.tsx 等 + MIT LICENSE + NOTICE.md）
 │     └─ liquid-glass.bundle.js  # 构建产物（CJS 单文件，仅 external react，约 140 KB）
 ├─ lib/
-│  ├─ client.js              # 构建产物（内联皮肤 / CSS / 液态玻璃引擎，约 302 KB）
+│  ├─ client.js              # 构建产物（内联皮肤 / CSS / 液态玻璃引擎，约 396 KB）
 │  └─ index.js               # Host 半边（index-inject + /chuanban-api/usage、/ping，约 6.5 KB）
-├─ docs/screenshots/         # 实机截图（01–19）
+├─ docs/screenshots/         # 实机截图（01–20）
 ├─ LICENSE                   # MIT（含原项目致谢）
 └─ README.md
 ```
@@ -377,14 +379,16 @@ bun install.mjs install   # 同步到运行时目录并刷新补丁行（幂等�
   - 问题：原 `.cb-capsule` 为 `flex-wrap: wrap`，面板宽度或字体渲染变化时会从 4:4 变成 5:3。
   - 修复：面板里改为两个 `.cb-theme-row`（`flex-wrap: nowrap` + `min-width: 0`），分别渲染 `THEMES.slice(0, 4)` 与 `THEMES.slice(4, 8)`；`.cb-name` 增加省略号兜底，`.cb-tag` 不收缩；类名改名为 `.cb-theme-row` 以避开 dsh 宿主已有的 `.cb-row`（配额样式行）。
   - Web profile（隔离临时 `DSH_HOME` + 无头 Chrome）在视口宽 1500 / 1264 / 1100 / 980 / 820 下分别测 Auto 关 / 开：8 个胶囊始终为 2 行 × 每行 4 个、每行单行不换行、无横向溢出、名称无截断（`scrollWidth <= clientWidth`），点击皮肤切换正常；窄屏（≤960px）自动收紧胶囊间距与色块尺寸。
-- 液态玻璃 Glass 开关（2026-12-24 补测，隔离 Web profile + 无头 Chrome / SwiftShader WebGL2）：
-  - 上游 `bilalgursen/liquid-glass` 是 React 19 + Tailwind v4 的组件库，整套依赖 `@ui-sdk/*`、Radix 与 Tailwind；这里只取它的 WebGL2 玻璃材质引擎子集（`engine.ts` / `dom-snapshot.ts` / `glass-adapt.ts` / `glass-layer.tsx` / `glass-surface.tsx`，上游 main `38ed8b9`），用 Bun 编成 CJS 单文件（140.1 KB，仅 external `react`）后内联进 `lib/client.js`，不引入其交互组件库与样式框架。为兼容宿主 React 18 还做了两处适配：`GlassStyles()` 改为不返回样式节点（改由插件主样式表一次性注入 `GLASS_CSS`），JSX runtime 由 `build.mjs` 垫到 `React.createElement`。
-  - 8 套皮肤逐一切换（Auto 关、Glass 开）：`body[data-chuanban-glass="1"]` 保持；每套皮肤设置面板 `.cb-capsule` 1 个、`.cb-chip` 8 个、`.cb-toggle` 9 个均挂载 canvas 且 `data-glass-ready="1"`；设置弹窗 `.cb-glass-modal` 生效；配额卡片挂载正常；文档无横向溢出（`docOv=0`）。
-  - 布局宽度 1500 / 1264 / 1100 / 980 / 820（Auto 关 / 开，Glass 开）：8 枚胶囊保持 2 行 × 4 个、每行单行；设置面板第一组 4 枚开关 + 「还原原生主题」保持同一行（`.cb-toggles` 收窄 gap 与按钮内边距）；`docOv=0`。
-  - 关闭 Glass：`body[data-chuanban-glass]` 变为 `null`，`[data-glass-host]` 与 canvas 归零，`.cb-glass-modal` 移除，开关 `data-on="0"`；配额卡片背景恢复为原主题色；刷新后保持关闭（默认 `glass: false`）。
-  - 悬停明细浮层：修复 `GlassLayer` canvas 相对宿主四周外扩约 32px 导致 `.cb-qt` 出现内部滚动条的问题（`body[data-chuanban-glass="1"] .cb-qt[data-glass-host] { overflow: hidden; }`），修复后 `scrollWidth == clientWidth`。
-  - 真实鼠标事件（CDP `Input.dispatchMouseEvent`）点击被玻璃覆盖的「深海石青」胶囊可正常切肤，确认 canvas 不拦截指针事件；部分屏外 `.cb-seg` 的 canvas 需滚入视口后才置 `data-glass-ready="1"`，属 IntersectionObserver 正常行为。
-  - 测试范围：隔离 Web profile 的 SwiftShader WebGL2，未改动桌面端运行实例；真实 GPU 下的观感与性能未单独压测。
+- 液态玻璃 Glass 开关（2026-12-24 初版 + 同日质感/性能重构，隔离 Web profile + 无头 Chrome / SwiftShader WebGL2）：
+  - 上游 `bilalgursen/liquid-glass` 是 React 19 + Tailwind v4 的组件库，整套依赖 `@ui-sdk/*`、Radix 与 Tailwind；这里只取它的 WebGL2 玻璃材质引擎子集（`engine.ts` / `dom-snapshot.ts` / `glass-adapt.ts` / `glass-layer.tsx` / `glass-surface.tsx`，上游 main `38ed8b9`），用 Bun 编成 CJS 单文件（约 216 KB，仅 external `react`）后内联进 `lib/client.js`，不引入其交互组件库与样式框架。为兼容宿主 React 18 还做了两处适配：`GlassStyles()` 改为不返回样式节点（改由插件主样式表一次性注入 `GLASS_CSS`），JSX runtime 由 `build.mjs` 垫到 `React.createElement`。
+  - **初版问题定位**：初版把 8 枚胶囊、9 个开关、3 个分段按钮全部挂上 `GlassLayer` 并开 `swell:true`（共 20+ 个 canvas），且设置弹窗/浮层与 8 张卡片叠 `backdrop-filter`。上游引擎会在 `pointermove` 时唤醒绘制、默认 `cursorLight:true`，每个激活的玻璃层都会重绘并重新快照 DOM；桌面端表现为圆角胶囊边缘发糊相互叠压、悬停掉帧明显。无头 Chrome 指针扫过面板的 rAF 间隔：Glass 开约 **287 ms/帧**，关约 **77 ms/帧**（SwiftShader 软件光栅，仅用于定位相对开销）。
+  - **重构方案**：① 小控件（胶囊/开关/分段）不再挂 WebGL，改成「玻璃轨道 + CSS 高光透镜」，对应官方 Tabs 选中态；② WebGL 只保留给卡片型宿主：设置胶囊轨道、配额卡片、4 张统计数字卡（打开设置时 2 个 canvas，统计页 5 个），并用上游 `GlassCard` 的 `CARD_OPTICS`（`bendMode:'radial'`、`frostMix:1`、`frostEdge:1`、`saturation:1.5`、`bendDepth:0.7`、`bendCurve:12`、`light:0`、`cursorLight:false`、`shadow:0`，深色 `#282828/62%` + 45% 白边）与 `tint:0.85, blur:3, look:{amount:0.5, adaptive:true}`；③ 去掉设置弹窗与悬停浮层的 `backdrop-filter`，改用近不透明牛奶渐变 + 径向高光 + 内描边，避免鼠标悬停时整块背景反复重合成（同时修掉半透明导致的底层文字透影）；④ 弹窗玻璃类改为命中 `root.closest('[role="dialog"], dialog')` 的最外层圆角外壳（此前误中了内部内容卡片）。
+  - **重构后验证**：8 套皮肤逐一切换（Auto 关、Glass 开）：`body[data-chuanban-glass="1"]` 保持，设置面板 `[data-glass-host]` 恒为 2 个（`.cb-quota` + `.cb-capsule`）、ready 2、canvas 2，`.cb-chip/.cb-toggle/.cb-seg` 挂 canvas 数为 0；`.cb-glass-modal` 落在 826×802 的 `role="dialog"` 外壳上；设置弹窗与浮层 `backdrop-filter` 计算值为 `none`。
+  - 布局宽度 1500 / 1264 / 1100 / 980 / 820（Glass 开、Auto 关）：8 枚胶囊保持 2 行 × 4 个、每行单行、名称无截断；1500~980 宽时第一组 4 枚开关 + 「还原原生主题」同一行（上下对齐差 ≤2px），820 宽时正常折成两行；`docOv=0`、弹窗无横向溢出。
+  - 关闭 Glass：`body[data-chuanban-glass]` 变为 `null`，`[data-glass-host]` / canvas 归零，`.cb-glass-modal` 移除，刷新后保持关闭（默认 `glass: false`）。
+  - 悬停明细浮层：改为纯 CSS 玻璃后 `scrollWidth == clientWidth`（316）、`scrollHeight == clientHeight`（352），无 canvas、无内部滚动条；统计页 4 张数字卡 + 配额卡片共 5 个 canvas 均 ready，`docOv=0`。
+  - 重构后指针扫过面板的 rAF 间隔：Glass 开约 **105 ms/帧**，关约 **75 ms/帧**（同一 SwiftShader 环境；相对初版 287 ms 明显回落，且仅 2 个静态 canvas，不再随鼠标移动持续重绘）。
+  - 测试范围：隔离 Web profile 的 SwiftShader WebGL2，未改动桌面端运行实例；真实 GPU 下的帧率未单独压测，但已移除导致持续重绘的 `cursorLight` / 大面 `backdrop-filter` / 20+ canvas 因素。
 
 ---
 
@@ -407,7 +411,7 @@ bun install.mjs uninstall --profile web  # 只移除某个 profile
 - **配额卡片不是 dsh 官方配额**：dsh 的 DeepSeek 账号接口只提供余额（充值钱包 + 赠送钱包），没有订阅制的 5h / 7d 额度百分比。卡片主行显示的是账号余额，百分比 = 余额 ÷（预算或本地记录的历史最高余额）；「5h / 7d 消耗」是本机会话日志里滚动窗口内的 Token 用量，换机器或清掉 `~/.dsh/sessions` 后不再计入；未登录账号时只显示本机用量。
 - **Token 统计依赖会话日志格式**：dsh 目前把会话写成 `~/.dsh/sessions/**/session[.vN].jsonl.zstd`，统计只认 `assistant/message` 里的 `usage` 字段；若 dsh 升版改了日志结构或换了位置，需要相应调整 `core/usage-scan.mjs`（并改 `CACHE_VERSION` 让旧缓存失效）。统计不包含 Web 端/其他设备上的会话，也不会读取历史压缩包式导出。
 - 桌面端若被强制结束进程后立刻重启，偶发 Electron 首屏 `ERR_FAILED (-2) loading 'dsh-app://app/'` 竞态（与本插件无关，先杀干净所有 `DeepSeek Harness` 进程等 3–5 秒再启动即可）；重新执行 `install` 覆盖运行时文件后立刻刷新，可能遇到一次 `client.js?rev=… 404` 的模块导入失败，再刷新一次或重启即可。
-- **液态玻璃依赖 WebGL2**：GlassLayer 的折射/高光效果需要 WebGL2；不支持或禁用 WebGL2 的环境下会自动退回纯 CSS 玻璃外观（半透明底、描边与渐变高光），功能开关仍可正常开合。开启后每张被增强的卡片/浮层各占一个 WebGL2 canvas，极端多窗口同屏时的 GPU 占用未做精细调优。
+- **液态玻璃依赖 WebGL2**：`GlassLayer` 的磨砂/折射高光需要 WebGL2；不支持或禁用 WebGL2 时，胶囊轨道、配额卡片与统计数字卡会退化为近不透明的 CSS 玻璃渐变（无实时模糊），开关功能仍可正常开合。为保性能，WebGL 只用于卡片型表面（设置面板 2 个 canvas、统计页 5 个），小控件与弹窗/浮层走纯 CSS；设置弹窗与悬停浮层不使用 `backdrop-filter`，因此在高对比复杂内容上呈牛奶渐变而非实时背景模糊。
 
 ## License 与致谢
 
