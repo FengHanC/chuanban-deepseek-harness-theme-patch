@@ -28,6 +28,20 @@ try {
 
 const THEMES = /*__THEMES__*/[]
 const PATCH_CSS = /*__STYLE_CSS__*/''
+// liquid-glass 零依赖 WebGL2 玻璃材质子集（MIT，随机构建内联；缺省失败时自动退回纯 CSS 外观）
+const LIQUID_GLASS = /*__LIQUID_GLASS__*/null
+const FULL_CSS = PATCH_CSS + (LIQUID_GLASS && typeof LIQUID_GLASS.GLASS_CSS === 'string' ? '\n' + LIQUID_GLASS.GLASS_CSS : '')
+function hasLiquidGlass() {
+  return !!(LIQUID_GLASS && typeof LIQUID_GLASS.GlassLayer === 'function')
+}
+function glassNode(on, key, props) {
+  if (!on || !hasLiquidGlass()) return null
+  const p = props && typeof props === 'object' ? props : {}
+  return h(LIQUID_GLASS.GlassLayer, Object.assign({ key: 'cb-glass-' + key }, p))
+}
+function glassHostProps(on) {
+  return on && hasLiquidGlass() ? { 'data-glass-host': '' } : null
+}
 
 const STORAGE_KEY = 'chuanban.dsh.theme.v1'
 const QUOTA_META_KEY = 'chuanban.dsh.quota.v1'
@@ -35,6 +49,7 @@ const STYLE_ID = 'chuanban-dsh-theme-patch-style'
 const ATTR_SKIN = 'data-chuanban-skin'
 const ATTR_TYPO = 'data-chuanban-typo'
 const ATTR_POLISH = 'data-chuanban-polish'
+const ATTR_GLASS = 'data-chuanban-glass'
 const SLOT_NAME = 'settings.general.item'
 const SLOT_ID = 'chuanban-theme'
 const PANEL_ID = 'chuanban-stats'
@@ -62,6 +77,7 @@ const DEFAULT_STATE = Object.freeze({
   active: DEFAULT_LIGHT,
   typography: true,
   polish: true,
+  glass: false,
   ...QUOTA_DEFAULTS,
 })
 
@@ -79,6 +95,7 @@ function normalizeState(raw) {
     active,
     typography: src.typography !== false,
     polish: src.polish !== false,
+    glass: src.glass === true,
     quotaCard: src.quotaCard !== false,
     quotaStyle: QUOTA_STYLES.includes(src.quotaStyle) ? src.quotaStyle : 'bar',
     quotaWindows: src.quotaWindows !== false,
@@ -253,6 +270,32 @@ function ChuanbanPanel(props) {
   const st = view.state
   const activeTheme = view.activeSkinId ? byId.get(view.activeSkinId) : null
   const nowLabel = activeTheme ? activeTheme.badge + ' ' + activeTheme.zhLabel : '原生主题 Native'
+  const glassOn = !!st.glass && !!view.activeSkinId && hasLiquidGlass()
+  const glassKey = 'panel:' + (view.activeSkinId || '')
+  const gHost = glassHostProps(glassOn)
+  const gLayer = (opts) => glassNode(glassOn, glassKey, opts)
+  const rootRef = React.useRef(null)
+
+  // 液态玻璃开启时，把设置弹窗外层卡片也变成半透明玻璃，让玻璃折射有层次（关闭时还原宿主原样）
+  React.useEffect(() => {
+    if (!glassOn) return
+    const root = rootRef.current
+    if (!root) return
+    let node = root.parentElement
+    let modal = null
+    while (node && node !== document.body) {
+      const cs = window.getComputedStyle(node)
+      const radius = parseFloat(cs.borderRadius) || 0
+      if (radius >= 12 && cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        modal = node
+        break
+      }
+      node = node.parentElement
+    }
+    if (!modal) return
+    modal.classList.add('cb-glass-modal')
+    return () => modal.classList.remove('cb-glass-modal')
+  }, [glassOn, view.activeSkinId])
 
   const chip = (t) => {
     const on = st.auto
@@ -265,6 +308,7 @@ function ChuanbanPanel(props) {
         key: t.id,
         type: 'button',
         className: 'cb-chip',
+        ...gHost,
         'data-on': on ? '1' : '0',
         'data-live': live ? '1' : '0',
         'data-scheme': t.colorScheme,
@@ -272,6 +316,7 @@ function ChuanbanPanel(props) {
         title: t.zhLabel + ' · ' + t.enLabel + '（' + (t.colorScheme === 'dark' ? '深色' : '浅色') + '）',
         onClick: () => props.select(t.id),
       },
+      gLayer({ surface: 'hybrid', swell: true }),
       h(
         'span',
         {
@@ -300,10 +345,12 @@ function ChuanbanPanel(props) {
         key,
         type: 'button',
         className: 'cb-toggle',
+        ...gHost,
         'data-on': on ? '1' : '0',
         'aria-pressed': on ? 'true' : 'false',
         onClick,
       },
+      gLayer({ surface: 'hybrid', swell: true }),
       h('i', { className: 'cb-led' }),
       label,
     )
@@ -315,16 +362,18 @@ function ChuanbanPanel(props) {
         key: value,
         type: 'button',
         className: 'cb-seg',
+        ...gHost,
         'data-on': st.quotaStyle === value ? '1' : '0',
         'aria-pressed': st.quotaStyle === value ? 'true' : 'false',
         onClick: () => props.setQuota({ quotaStyle: value }),
       },
+      gLayer({ surface: 'hybrid', swell: true }),
       label,
     )
 
   return h(
     'div',
-    { className: 'cb-root', 'data-cb-panel': '' },
+    { ref: rootRef, className: 'cb-root', 'data-cb-panel': '' },
     h(
       'div',
       { className: 'cb-head' },
@@ -338,7 +387,8 @@ function ChuanbanPanel(props) {
     ),
     h(
       'div',
-      { className: 'cb-capsule', role: 'group', 'aria-label': '川版皮肤主题' },
+      { className: 'cb-capsule', role: 'group', 'aria-label': '川版皮肤主题', ...gHost },
+      gLayer({ surface: 'hybrid', swell: false }),
       h(
         'div',
         { className: 'cb-theme-row', 'data-row': '0' },
@@ -356,6 +406,7 @@ function ChuanbanPanel(props) {
       toggle('auto', '跟随系统 Auto', st.auto, () => props.setAuto(!st.auto)),
       toggle('serif', '衬线排版 Serif', st.typography, () => props.setTypography(!st.typography)),
       toggle('polish', '细节打磨 Polish', st.polish, () => props.setPolish(!st.polish)),
+      toggle('glass', '液态玻璃 Glass', st.glass, () => props.setGlass(!st.glass)),
       h('button', { type: 'button', className: 'cb-reset', onClick: () => props.reset() }, '还原原生主题'),
     ),
     h(
@@ -433,6 +484,17 @@ function ChuanbanPanel(props) {
 function QuotaPopover(props) {
   const { vm, popRef, pos, onEnter, onLeave, onRefresh, openStats } = props
   const { st, now, loading, balance: bal, analytics: an, report } = vm
+  const glassOn = !!vm.glassOn && hasLiquidGlass()
+  const glassKey = vm.glassKey || 'qt'
+  const posLeft = pos ? pos.left : -1
+  const posTop = pos ? pos.top : -1
+
+  // 浮层落位后通知玻璃层重新测量（fixed 定位的 left/top 变化不会触发 ResizeObserver）
+  React.useEffect(() => {
+    if (!glassOn) return
+    const el = popRef && popRef.current
+    if (el && typeof Event === 'function') el.dispatchEvent(new Event('glass-measure'))
+  }, [posLeft, posTop, glassOn, glassKey])
   const { amount, currency, ratio, remainPct, balanceText, budget, w5, w7, today, total30 } = vm
   const sym = currencySymbol(currency)
 
@@ -489,6 +551,7 @@ function QuotaPopover(props) {
     {
       ref: popRef,
       className: 'cb-qt',
+      ...glassHostProps(glassOn),
       role: 'dialog',
       'aria-label': '账户与用量明细',
       'data-open': '1',
@@ -498,6 +561,7 @@ function QuotaPopover(props) {
       onMouseEnter: onEnter,
       onMouseLeave: onLeave,
     },
+    glassNode(glassOn, 'qt-' + glassKey, { surface: 'hybrid', swell: false }),
     h(
       'div',
       { className: 'cb-qt-head' },
@@ -580,6 +644,8 @@ function QuotaCard(props) {
   const an = React.useSyncExternalStore(props.analytics.subscribe, props.analytics.getSnapshot)
   const bal = React.useSyncExternalStore(props.balance.subscribe, props.balance.getSnapshot)
   const st = themeView.state
+  const glassOn = !!st.glass && !!themeView.activeSkinId && hasLiquidGlass()
+  const glassKey = 'quota:' + (themeView.activeSkinId || '')
   const [now, setNow] = React.useState(() => Date.now())
   const [hovered, setHovered] = React.useState(false)
   // ── 悬停明细浮层（对齐原版：悬停 260ms 打开、移出 180ms 收起；指针移入浮层保持打开）──
@@ -801,12 +867,13 @@ function QuotaCard(props) {
     ]
   }
 
-  const vm = { st, now, loading, balance: bal, analytics: an, report, amount, currency, budget, ratio, remainPct, balanceText, w5, w7, today, total30 }
+  const vm = { st, now, loading, balance: bal, analytics: an, report, amount, currency, budget, ratio, remainPct, balanceText, w5, w7, today, total30, glassOn, glassKey }
 
   const cardNode = h(
     'div',
     {
       ...common,
+      ...glassHostProps(glassOn),
       ref: cardRef,
       role: 'button',
       tabIndex: 0,
@@ -846,6 +913,7 @@ function QuotaCard(props) {
         schedulePopClose()
       },
     },
+    glassNode(glassOn, 'card-' + glassKey, { surface: 'hybrid', swell: false }),
     h('div', { className: 'cb-quota-main' }, body),
     h(
       'button',
@@ -906,9 +974,12 @@ function StatsIcon(props) {
 }
 
 function StatCard(props) {
+  const glassOn = !!props.glassOn && hasLiquidGlass()
+  const glassKey = props.glassSkin || 'stats'
   return h(
     'div',
-    { className: 'cb-stat-card' },
+    { className: 'cb-stat-card', ...glassHostProps(glassOn) },
+    glassNode(glassOn, 'stat-' + props.label + '-' + glassKey, { surface: 'hybrid', swell: false }),
     h('div', { className: 'cb-stat-top' }, h('span', { className: 'cb-stat-label' }, props.label), props.delta || null),
     h('div', { className: 'cb-stat-value', title: props.title || String(props.value) }, props.display),
     h('div', { className: 'cb-stat-sub' }, props.sub),
@@ -1004,6 +1075,9 @@ function DayChart(props) {
 
 function ChuanbanStatsPage(props) {
   const snap = React.useSyncExternalStore(props.analytics.subscribe, props.analytics.getSnapshot)
+  const themeView = React.useSyncExternalStore(props.theme.subscribe, props.theme.getSnapshot)
+  const glassOn = !!(themeView && themeView.state && themeView.state.glass) && !!themeView.activeSkinId && hasLiquidGlass()
+  const glassSkin = (themeView && themeView.activeSkinId) || 'stats'
   const [range, setRange] = React.useState('30d')
   const [now, setNow] = React.useState(() => Date.now())
 
@@ -1090,6 +1164,8 @@ function ChuanbanStatsPage(props) {
       value: T.total,
       delta: h(Delta, { prev: P.total, cur: T.total }),
       sub: '消息 ' + fmtInt(T.messages) + ' · 轮次 ' + fmtInt(T.turns) + ' · 会话 ' + fmtInt(T.sessions),
+      glassOn,
+      glassSkin,
     }),
     h(StatCard, {
       label: '输入 Token（提示侧）',
@@ -1097,6 +1173,8 @@ function ChuanbanStatsPage(props) {
       value: promptSide,
       delta: h(Delta, { prev: prevPrompt, cur: promptSide }),
       sub: '未缓存 ' + fmtTokens(T.input) + ' · 缓存读 ' + fmtTokens(T.cacheRead) + (T.cacheWrite ? ' · 缓存写 ' + fmtTokens(T.cacheWrite) : ''),
+      glassOn,
+      glassSkin,
     }),
     h(StatCard, {
       label: '输出 Token',
@@ -1104,6 +1182,8 @@ function ChuanbanStatsPage(props) {
       value: T.output,
       delta: h(Delta, { prev: P.output, cur: T.output }),
       sub: '平均每轮 ' + fmtTokens(T.turns > 0 ? T.output / T.turns : 0),
+      glassOn,
+      glassSkin,
     }),
     h(StatCard, {
       label: '缓存命中率',
@@ -1111,6 +1191,8 @@ function ChuanbanStatsPage(props) {
       value: T.cacheHitRate,
       delta: h(HitDelta, { prev: P.cacheHitRate || 0, cur: T.cacheHitRate || 0 }),
       sub: '缓存读 ' + fmtTokens(T.cacheRead) + ' / 提示侧 ' + fmtTokens(promptSide),
+      glassOn,
+      glassSkin,
     }),
   )
 
@@ -1268,6 +1350,8 @@ function apply(ctx) {
   /** 正在由本插件主动调用 setTheme（用于区分外部 theme/change 与自身调用） */
   let callingSetTheme = false
   let reassertQueued = false
+  let applyRetryTimer = 0
+  let applyRetryCount = 0
 
   const safeGet = (name) => {
     try {
@@ -1329,10 +1413,13 @@ function apply(ctx) {
       else body.removeAttribute(ATTR_TYPO)
       if (state.polish) body.setAttribute(ATTR_POLISH, '1')
       else body.removeAttribute(ATTR_POLISH)
+      if (state.glass) body.setAttribute(ATTR_GLASS, '1')
+      else body.removeAttribute(ATTR_GLASS)
     } else {
       body.removeAttribute(ATTR_SKIN)
       body.removeAttribute(ATTR_TYPO)
       body.removeAttribute(ATTR_POLISH)
+      body.removeAttribute(ATTR_GLASS)
     }
   }
 
@@ -1343,8 +1430,17 @@ function apply(ctx) {
       callingSetTheme = true
       try {
         theme.setTheme(wanted)
+        applyRetryCount = 0
       } catch (error) {
         console.warn('[chuanban-theme] 无法切换到主题 ' + wanted, error)
+        // 热重载时旧实例的皮肤可能稍晚才注销，等 register 重试完成后再补一次，避免首屏停在原生主题
+        if (applyRetryCount < 3 && !applyRetryTimer) {
+          applyRetryCount += 1
+          applyRetryTimer = setTimeout(() => {
+            applyRetryTimer = 0
+            applySkin()
+          }, 180)
+        }
       } finally {
         callingSetTheme = false
       }
@@ -1546,7 +1642,7 @@ function apply(ctx) {
       style.id = STYLE_ID
       document.head.append(style)
     }
-    style.textContent = PATCH_CSS
+    style.textContent = FULL_CSS
     return () => {
       style.remove()
     }
@@ -1627,6 +1723,10 @@ function apply(ctx) {
       clearInterval(quotaTimer)
       quotaTimer = null
     }
+    if (applyRetryTimer) {
+      clearTimeout(applyRetryTimer)
+      applyRetryTimer = 0
+    }
     try {
       if (isOurId(theme.getTheme().preference)) theme.setTheme(initialPreference)
     } catch {
@@ -1635,6 +1735,7 @@ function apply(ctx) {
     body.removeAttribute(ATTR_SKIN)
     body.removeAttribute(ATTR_TYPO)
     body.removeAttribute(ATTR_POLISH)
+    body.removeAttribute(ATTR_GLASS)
   }, 'chuanban-theme: restore on dispose')
 
   // 7) 设置 → 通用 → 皮肤主题 面板
@@ -1689,6 +1790,10 @@ function apply(ctx) {
     },
     setPolish: (value) => {
       state = { ...state, polish: !!value }
+      commit()
+    },
+    setGlass: (value) => {
+      state = { ...state, glass: !!value }
       commit()
     },
     setQuota: (patch) => {
@@ -1757,6 +1862,7 @@ function apply(ctx) {
   // 9) 侧栏「Token 统计」入口 + 整页视图
   const statsFace = {
     react: React,
+    theme: { subscribe: (l) => { listeners.add(l); return () => listeners.delete(l) }, getSnapshot: () => view },
     analytics: { subscribe: (l) => { analyticsListeners.add(l); return () => analyticsListeners.delete(l) }, getSnapshot: () => analyticsSnap },
     onMount: () => {
       ensureAnalytics(5000)

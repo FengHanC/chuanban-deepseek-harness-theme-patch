@@ -178,14 +178,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 3px;
 }
 
 .cb-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 4px 7px;
   border-radius: 999px;
   border: 0.5px solid var(--dsw-alias-border-l3);
   background: transparent;
@@ -223,7 +223,7 @@
 
 .cb-reset {
   margin-left: auto;
-  padding: 4px 6px;
+  padding: 4px 4px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -1592,4 +1592,135 @@ body[data-ds-dark-theme] .cb-qt {
   font-size: 11px;
   line-height: 17px;
   color: var(--dsw-alias-label-caption);
+}
+/* ── 15. 液态玻璃开关（Liquid Glass，8 套皮肤通用，全部取当前主题令牌） ── */
+/* 氛围底色：叠在宿主原背景之上，不改布局；配合插件内的 WebGL 玻璃层。 */
+body[data-chuanban-glass='1'] {
+  background-image:
+    radial-gradient(1100px 560px at 8% -10%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent), transparent 62%),
+    radial-gradient(900px 540px at 100% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent), transparent 60%),
+    radial-gradient(900px 620px at 50% 110%, color-mix(in srgb, var(--dsw-alias-link) 11%, transparent), transparent 65%);
+  background-attachment: fixed;
+}
+
+body[data-chuanban-glass='1'] .cb-stats {
+  background:
+    radial-gradient(900px 460px at 8% -8%, color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent), transparent 62%),
+    radial-gradient(760px 480px at 96% 0%, color-mix(in srgb, var(--dsw-alias-state-success-primary) 11%, transparent), transparent 60%),
+    radial-gradient(820px 560px at 55% 108%, color-mix(in srgb, var(--dsw-alias-link) 10%, transparent), transparent 66%),
+    var(--dsw-alias-bg-base);
+}
+
+/* 设置弹窗外层卡片玻璃化（仅在液态玻璃开启且面板挂载时由组件加类，关闭即移除） */
+body[data-chuanban-glass='1'] .cb-glass-modal {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 84%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l3) 62%, transparent) !important;
+  box-shadow:
+    0 26px 90px color-mix(in srgb, var(--dsw-alias-label-primary) 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 62%, transparent) !important;
+  backdrop-filter: blur(30px) saturate(1.45);
+  -webkit-backdrop-filter: blur(30px) saturate(1.45);
+}
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-glass-modal {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 64%, transparent)) !important;
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent) !important;
+}
+
+/* WebGL 玻璃尚未就绪 / 无 WebGL2 时的 CSS 回退玻璃外观（就绪后由 GLASS_CSS 让位给 canvas） */
+body[data-chuanban-glass='1'] .cb-capsule,
+body[data-chuanban-glass='1'] .cb-quota,
+body[data-chuanban-glass='1'] .cb-qt {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 64%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 38%, transparent));
+  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 82%, transparent);
+  box-shadow:
+    0 12px 34px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 52%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+body[data-chuanban-glass='1'] .cb-chip,
+body[data-chuanban-glass='1'] .cb-toggle,
+body[data-chuanban-glass='1'] .cb-seg,
+body[data-chuanban-glass='1'] .cb-reset,
+body[data-chuanban-glass='1'] .cb-linkbtn,
+body[data-chuanban-glass='1'] .cb-btn,
+body[data-chuanban-glass='1'] .cb-range-btn[data-on='1'] {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 46%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 26%, transparent));
+  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 42%, transparent),
+    0 2px 8px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+}
+
+body[data-chuanban-glass='1'] .cb-chip[data-glass-host][data-glass-ready][data-on='1'],
+body[data-chuanban-glass='1'] .cb-toggle[data-glass-host][data-glass-ready][data-on='1'],
+body[data-chuanban-glass='1'] .cb-seg[data-glass-host][data-glass-ready][data-on='1'] {
+  outline: 1px solid color-mix(in srgb, var(--dsw-alias-state-business-primary) 58%, transparent);
+  outline-offset: -1px;
+}
+
+body[data-chuanban-glass='1'] .cb-qt {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
+}
+
+/* GlassLayer 的 canvas 会比宿主四周各外扩约 32px 用于折射/回弹；浮层开启玻璃时裁掉外扩部分，避免出现滚动条 */
+body[data-chuanban-glass='1'] .cb-qt[data-glass-host] {
+  overflow: hidden;
+}
+
+body[data-chuanban-glass='1'] .cb-qt-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 52%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
+  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 72%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 38%, transparent);
+}
+
+body[data-chuanban-glass='1'] .cb-panel,
+body[data-chuanban-glass='1'] .cb-facts,
+body[data-chuanban-glass='1'] .cb-stats-state {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 66%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 40%, transparent));
+  border-color: color-mix(in srgb, var(--dsw-alias-border-l3) 78%, transparent);
+  box-shadow:
+    0 12px 32px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 48%, transparent);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+}
+
+body[data-chuanban-glass='1'] .cb-quota::before {
+  background: linear-gradient(
+    115deg,
+    transparent 16%,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent) 46%,
+    color-mix(in srgb, #ffffff 12%, transparent) 56%,
+    transparent 76%
+  );
+}
+
+/* 深色皮肤：降低白色内高光与背景不透明度，保持玻璃层次 */
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-capsule,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-quota,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-panel,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-facts,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-stats-state,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-qt-card {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 58%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-2) 34%, transparent));
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 20%, transparent);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-chip,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-toggle,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-seg,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-reset,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-linkbtn,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-btn,
+body[data-chuanban-glass='1'][data-ds-dark-theme] .cb-range-btn[data-on='1'] {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent),
+    0 2px 10px rgba(0, 0, 0, 0.28);
 }

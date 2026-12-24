@@ -34,15 +34,41 @@ const source = read('src/plugin.js')
 const css = read('src/plugin.css')
 if (!source.includes('/*__THEMES__*/[]')) throw new Error('src/plugin.js 缺少 THEMES 占位符')
 if (!source.includes("/*__STYLE_CSS__*/''")) throw new Error('src/plugin.js 缺少 STYLE_CSS 占位符')
+if (!source.includes('/*__LIQUID_GLASS__*/null')) throw new Error('src/plugin.js 缺少 LIQUID_GLASS 占位符')
+
+// liquid-glass 核心引擎子集（MIT，源码见 src/vendor/liquid-glass/，由 scripts/build-vendor.mjs 生成）
+const vendorBundle = read('src/vendor/liquid-glass.bundle.js')
+if (!vendorBundle.includes('GlassLayer')) throw new Error('src/vendor/liquid-glass.bundle.js 缺失，请先运行 bun scripts/build-vendor.mjs')
+
+const vendorShim = [
+  '/* Liquid Glass UI subset — MIT — https://github.com/bilalgursen/liquid-glass (see src/vendor/liquid-glass/NOTICE.md) */',
+  'var __CB_LIQUID_GLASS__=(function(){',
+  'var React=require("react");',
+  'var createElement=React.createElement;',
+  'var Fragment=React.Fragment||Symbol.for("react.fragment");',
+  'function makeJsx(){return function(type,props,key){var p=props||{};var out={};var hasKey=key!==undefined;for(var k in p){if(!Object.prototype.hasOwnProperty.call(p,k))continue;if(k==="key"){hasKey=true}else{out[k]=p[k]}}if(hasKey)out.key=key;var ch=p.children;if(ch===undefined)return createElement(type,out);return Array.isArray(ch)?createElement.apply(null,[type,out].concat(ch)):createElement(type,out,ch)}}',
+  'var jsx=makeJsx();',
+  'var jsxRuntime={jsx:jsx,jsxs:jsx,jsxDEV:jsx,Fragment:Fragment};',
+  'var module={exports:{}};',
+  'function localRequire(id){if(id==="react")return React;if(id==="react/jsx-runtime"||id==="react/jsx-dev-runtime")return jsxRuntime;return require(id)}',
+  '(function(module,exports,require){',
+  vendorBundle,
+  '})(module,module.exports,localRequire);',
+  'return module.exports;',
+  '})();',
+  '',
+].join('\n')
 
 const body = source
   .replace('/*__THEMES__*/[]', JSON.stringify(themes))
   .replace("/*__STYLE_CSS__*/''", JSON.stringify(css))
+  .replace('/*__LIQUID_GLASS__*/null', '__CB_LIQUID_GLASS__')
 
 const bundle = [
   `window.__ModuleLoader__.load({id:${JSON.stringify(PKG_NAME).replace(/^"|"$/g, '`')},factory:require=>{`,
   'var module={exports:{}};var exports=module.exports;',
   'Object.defineProperty(exports,Symbol.toStringTag,{value:`Module`});',
+  vendorShim,
   body,
   'return module.exports}})',
   '',
