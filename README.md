@@ -87,7 +87,7 @@
 
 ![液态玻璃 配额悬停明细](docs/screenshots/20-glass-quota-hover.png)
 
-开启「液态玻璃 Glass」后，切到「插件」页时全屏 sweep 波浪扫过（波形颜色取自莫兰迪矿灰主色 `#c86d51`：深赤陶 → 赤陶 → 浅陶 → 淡粉，圆环带磨砂折射与细粒光点，约 1.4 秒扫完）：
+开启「液态玻璃 Glass」后，切到「插件」页时全屏 sweep 波浪扫过（四段波形色取自当前皮肤的主强调色并提高饱和度：深赤陶 → 赤陶 → 浅陶 → 淡粉，圆环带磨砂折射、色散与细粒光点，约 1.6 秒扫完；打开 Glass 开关时也会先播一遍同款预览波浪）：
 
 ![液态玻璃 全屏 sweep 转场](docs/screenshots/21-glass-sweep.png)
 
@@ -186,7 +186,7 @@ bun install.mjs --help
 - **跟随系统 Auto**：开启时（默认）系统浅色用「浅色槽位」的皮肤、系统深色用「深色槽位」的皮肤，系统切换时自动跟随；此时点选浅色卡会改浅色槽位，点选深色卡会改深色槽位。若当前系统模式与你点的卡片不一致，则自动退出 Auto 并把该皮肤固定显示。
 - **衬线排版 Serif**：`editorial-serif` 的皮肤生效时，给会话正文 Markdown 切衬线字体栈（`native-sans` 的草墨石砚、幽林深色不切）。
 - **细节打磨 Polish**：柔光背景、选区色、圆角滚动条、`accent-color`、链接下划线、引用左边线。
-- **液态玻璃 Glass**：开启后给当前所有 8 套皮肤叠加液态玻璃材质（氛围底色、胶囊轨道与选中透镜、开关、分段按钮、配额卡片与悬停明细、统计页数字卡、设置弹窗外壳的玻璃光泽），并在**主面板 / 会话切换**（打开 Token 统计 / 插件 / 自动化任务、点会话、新建会话等）时播放全屏 sweep 液态玻璃波浪转场（从点击位置以圆环展开，颜色随当前皮肤的主强调色变化）；关闭即恢复原皮肤样式并停用转场。默认关闭，卡片折射与转场需要浏览器支持 WebGL2，转场还需要 View Transition（不支持或系统开启「减少动态效果」时自动跳过，直接切换）。
+- **液态玻璃 Glass**：开启后给当前所有 8 套皮肤叠加液态玻璃材质（氛围底色、胶囊轨道与选中透镜、开关、分段按钮、配额卡片与悬停明细、统计页数字卡、设置弹窗外壳的玻璃光泽），并在**主面板 / 会话切换**（打开 Token 统计 / 插件 / 自动化任务、点会话、新建会话等）时播放全屏 sweep 液态玻璃波浪转场（从点击位置以圆环展开，颜色随当前皮肤的主强调色变化；打开 Glass 开关的瞬间也会先播一遍预览波浪）；关闭即恢复原皮肤样式并停用转场。默认关闭，卡片折射与转场需要浏览器支持 WebGL2，转场还需要 View Transition（不支持或系统开启「减少动态效果」时自动跳过，直接切换）。
 - **还原原生主题**：立即移除皮肤与排版/打磨/玻璃属性，恢复 dsh 原生外观（再次点任意皮肤即可回来）。
 
 选择会记在 `localStorage`（key：`chuanban.dsh.theme.v1`），刷新/重开不丢。配额卡片相关的选择也记在同一个键里；历史最高余额另存于 `chuanban.dsh.quota.v1`（各币种 `peaks`，用于「剩余百分比」基准）。
@@ -292,7 +292,7 @@ Host 半边 `lib/index.js`：`ctx.on('webserver/index-inject', table => …)`，
 3. `ctx.theme.setTheme(id)` 切换当前主题，dsh 官方 presenter 会把 `snapshot.active.tokens` 以 `body` 内联 CSS 变量写入，并按 `colorScheme` 切 `body[data-ds-dark-theme]` 与 `html[data-ds-theme-source]`；
 4. `theme/change` 事件里同步 `body[data-chuanban-skin]` / `data-chuanban-typo` / `data-chuanban-polish` / `data-chuanban-glass`，供 `plugin.css` 排版、打磨与液态玻璃规则使用；
 5. 液态玻璃（`state.glass === true` 且当前是 8 套皮肤之一）：`body[data-chuanban-glass="1"]` 启用第 15 节全局氛围色与玻璃回退样式；仅 3 类「卡片型」宿主挂载 `GlassLayer`——设置面板的 `.cb-capsule` 轨道、配额卡片 `.cb-quota`、统计页 4 张 `.cb-stat-card`（参数常量 `GLASS_CARD_LAYER` 对齐上游 `GlassCard`，`swell:false` + `cursorLight:false` 保持静态低开销）；8 个 `.cb-chip` / 9 个 `.cb-toggle` / 3 个 `.cb-seg` 不再挂 canvas，改为玻璃轨道 + CSS 高光透镜；`.cb-qt` 悬停浮层为纯 CSS 牛奶玻璃（无 canvas，不会被外扩 canvas 挤出滚动条）；设置弹窗通过 `root.closest('[role="dialog"], dialog')` 找到最外层圆角外壳并加 `.cb-glass-modal`（近不透明渐变 + 径向高光 + 内描边，不用 `backdrop-filter` 避免悬停时整块模糊重合成）；关闭时 React 卸载 canvas 并同步移除 `data-glass-host`、`body` 属性与 `.cb-glass-modal`；
-   - **sweep 页面转场**（`installGlassSweep`）：等 `ctx.layout` 就绪后包装一次 `layout.selectPanel`（宿主所有主面板 / 会话 / 新建会话切换都会经过它，不修改宿主源码；包装标记 `__chuanbanGlassSweep` 挂在 layout 上，HMR 重载时复用同一 wrapper 只替换 handler，避免重复包装）。捕获阶段监听 `pointerdown` 记录被点控件（设置弹窗 `[role="dialog"]` 内的按钮除外，改从画面中心展开），切换时调用上游 `sweepPage` / `sweepFrom`（`from:'center'`），`change` 里执行原 `selectPanel` 并等两帧 DOM 提交；四段颜色从 `body` 的 `--dsw-alias-state-business-primary`（回退 brand/link）实时派生，与官方 GlassActionButton 示例的 deep → vivid → light → pale 读法一致；波形时长用 `tune.wave` 从上游默认约 4.2 秒压到约 1.4 秒。玻璃关闭、无皮肤、无 WebGL2、不支持 `startViewTransition`、`hidden` 页面或 reduced-motion 时直接执行原切换；`sweepPage` 返回 `false` 也会兜底导航，不会卡住页面；
+   - **sweep 页面转场**（`installGlassSweep`）：等 `ctx.layout` 就绪后包装一次 `layout.selectPanel`（宿主所有主面板 / 会话 / 新建会话切换都会经过它，不修改宿主源码；包装标记 `__chuanbanGlassSweep` 挂在 layout 上，HMR 重载时复用同一 wrapper 只替换 handler，避免重复包装）。捕获阶段监听 `pointerdown` 记录被点控件（设置弹窗 `[role="dialog"]` 内的按钮除外，改从画面中心展开），切换时调用上游 `sweepPage` / `sweepFrom`（`from:'center'`），`change` 里执行原 `selectPanel` 并等两帧 DOM 提交；四段颜色从 `body` 的 `--dsw-alias-state-business-primary`（回退 brand/link）实时派生，保持色相并提高饱和度、拉大明度差（与官方 GlassActionButton 示例的 deep → vivid → light → pale 读法一致）；`tune.wave` 把上游中心圆环默认偏柔的参数（`strength / rimStrength 0.6`、`aberration 0`）加强到 `0.96 / 0.95 / 0.55`，并把约 4.2 秒压到约 1.6 秒；打开 Glass 开关时用同一套参数从画面中心播一次不换页的预览波浪。玻璃关闭、无皮肤、无 WebGL2、不支持 `startViewTransition`、`hidden` 页面或 reduced-motion 时直接执行原切换；`sweepPage` 返回 `false` 也会兜底导航，不会卡住页面；
 6. `ctx.slots.register({ name: 'sidebar.footer.action', id: 'chuanban-quota', order: 30, inject: () => quotaFace }, QuotaCard)` 在侧栏底部（账号卡片上方）渲染配额卡片；
 7. `ctx.slots.register({ name: 'sidebar.panellist', id: 'chuanban-stats', order: 30, label: () => 'Token 统计' })` + `ctx.slots.register({ name: 'main', key: 'chuanban-stats', inject: () => statsFace }, ChuanbanStatsPage)` 注册侧栏入口与整页视图，切换用 `ctx.layout.selectPanel('chuanban-stats')`，点会话行用 `ctx.uiWorkspace.openSession(id)`；统计页也订阅主题 store，用于在开关液态玻璃或切肤时同步重建数字卡的玻璃层。
 
