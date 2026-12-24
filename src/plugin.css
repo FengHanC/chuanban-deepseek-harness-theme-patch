@@ -2009,3 +2009,636 @@ body[data-chuanban-glass='1'] .cb-quota::before {
     transparent 76%
   );
 }
+
+/* ── 16. Glass 开启时：原生 UI 控件与容器统一液态玻璃化 ──
+   DSH 的 CSS Modules 类名都是「hash_语义名」，这里用 ARIA 角色 + 语义后缀匹配，
+   不依赖具体 hash；所有规则都挂在 body[data-chuanban-glass='1'] 下，关闭开关即完整还原。 */
+body[data-chuanban-glass='1'] {
+  --cb-ui-rim: color-mix(in srgb, #ffffff 64%, var(--dsw-alias-border-l3));
+  --cb-ui-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0.34));
+  --cb-ui-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.56));
+  --cb-ui-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.78));
+  --cb-ui-shadow:
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  --cb-ui-shadow-hover:
+    0 6px 16px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent),
+    0 2px 4px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  --cb-ui-card-bg:
+    radial-gradient(120% 110% at 12% 0%, rgba(255, 255, 255, 0.72), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.32));
+  --cb-ui-card-shadow:
+    0 8px 26px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    0 2px 5px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] {
+  --cb-ui-rim: rgba(255, 255, 255, 0.15);
+  --cb-ui-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  --cb-ui-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.09));
+  --cb-ui-bg-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.11));
+  --cb-ui-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    0 1px 2px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  --cb-ui-shadow-hover:
+    0 7px 18px rgba(0, 0, 0, 0.42),
+    0 2px 4px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  --cb-ui-card-bg:
+    radial-gradient(120% 110% at 12% 0%, rgba(255, 255, 255, 0.10), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
+  --cb-ui-card-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.32),
+    0 2px 5px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+}
+
+/* 1) 原生开关：凹槽玻璃轨道 + 乳白高光滑块 */
+body[data-chuanban-glass='1'] [role='switch'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-label-primary) 15%, transparent),
+    color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 24%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, #ffffff 36%, transparent),
+    0 1px 0 rgba(255, 255, 255, 0.32);
+  transition: background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] [role='switch'][aria-checked='true'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 74%, #ffffff),
+    var(--dsw-alias-state-business-primary)
+  );
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--dsw-alias-state-business-primary) 34%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16);
+}
+
+body[data-chuanban-glass='1'] [role='switch'] > span {
+  background: linear-gradient(160deg, #ffffff, color-mix(in srgb, #ffffff 76%, var(--dsw-alias-border-l4)));
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.24),
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 1px rgba(0, 0, 0, 0.14);
+  transition: transform 160ms cubic-bezier(0.22, 0.8, 0.26, 1), box-shadow 0.18s ease;
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [role='switch'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.42),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [role='switch'][aria-checked='true'] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 76%, rgba(255, 255, 255, 0.24)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 82%, #1c2026)
+  );
+  box-shadow:
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.32);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [role='switch'] > span {
+  background: linear-gradient(160deg, #f7f9fb, #c7ced8);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+}
+
+/* 2) 原生按钮：主按钮、描边按钮、工具条、幽灵按钮与图标按钮 */
+body[data-chuanban-glass='1'] :is(button, [role='button']):is([class$='_button'], [class*='_button ']) {
+  transition:
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease,
+    transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1),
+    filter 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_primary']:not(.cb-btn-primary) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-button-primary-fill) 76%, #ffffff),
+    var(--dsw-alias-button-primary-fill) 58%,
+    color-mix(in srgb, var(--dsw-alias-button-primary-fill) 84%, #1b1b1b)
+  );
+  color: var(--dsw-alias-label-primary-foreground);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--dsw-alias-button-primary-fill) 32%, transparent),
+    0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_primary']:not(.cb-btn-primary):hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-button-primary-fill) 68%, #ffffff),
+    var(--dsw-alias-button-primary-fill) 54%,
+    color-mix(in srgb, var(--dsw-alias-button-primary-fill) 88%, #1b1b1b)
+  );
+  filter: brightness(1.04) saturate(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    0 7px 18px color-mix(in srgb, var(--dsw-alias-button-primary-fill) 40%, transparent),
+    0 2px 4px color-mix(in srgb, var(--dsw-alias-label-primary) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_primary']:not(.cb-btn-primary):active:not(:disabled),
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_outline']:active:not(:disabled),
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_ghost']:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_outline'] {
+  border-color: transparent;
+  background: var(--cb-ui-bg);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_outline']:hover:not(:disabled),
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_toolbar']:hover:not(:disabled) {
+  background: var(--cb-ui-bg-hover);
+  box-shadow: var(--cb-ui-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_toolbar'] {
+  background: var(--cb-ui-bg);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_ghost']:hover:not(:disabled) {
+  background: var(--cb-ui-bg);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_ghost']:disabled {
+  box-shadow: none;
+}
+
+/* 图标按钮：始终给一层很轻的玻璃底，悬停时浮起 */
+body[data-chuanban-glass='1'] button:is(
+  [class*='_iconButton'],
+  [class*='_searchButton'],
+  [class*='_panelUnpin'],
+  [class*='_sessionOverflowButton'],
+  [class*='_close'],
+  [class*='_expander'],
+  [class*='_arrow']
+):not(.cb-quota-refresh):not(.cb-reset):not(.cb-toggle) {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 42%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 0 0 0.5px color-mix(in srgb, #ffffff 42%, transparent),
+    0 1px 3px color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] button:is(
+  [class*='_iconButton'],
+  [class*='_searchButton'],
+  [class*='_panelUnpin'],
+  [class*='_sessionOverflowButton'],
+  [class*='_close'],
+  [class*='_expander'],
+  [class*='_arrow']
+):hover:not(:disabled) {
+  background: var(--cb-ui-bg-strong);
+  box-shadow: var(--cb-ui-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] button:is(
+  [class*='_iconButton'],
+  [class*='_searchButton'],
+  [class*='_panelUnpin'],
+  [class*='_sessionOverflowButton'],
+  [class*='_close'],
+  [class*='_expander'],
+  [class*='_arrow']
+):not(.cb-quota-refresh):not(.cb-reset):not(.cb-toggle) {
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* 3) 选择器 / 下拉触发器（中文、字号、权限、模型、工作区、账号菜单等） */
+body[data-chuanban-glass='1'] button[aria-haspopup='menu']:not([class*='cb-']):not([class*='_panelRow']) {
+  background: var(--cb-ui-bg);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--cb-ui-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] button[aria-haspopup='menu']:not([class*='cb-']):not([class*='_panelRow']):hover:not(:disabled),
+body[data-chuanban-glass='1'] button[aria-haspopup='menu'][aria-expanded='true']:not([class*='cb-']):not([class*='_panelRow']) {
+  background: var(--cb-ui-bg-hover);
+  box-shadow: var(--cb-ui-shadow-hover);
+}
+
+body[data-chuanban-glass='1'] button[aria-haspopup='menu'][aria-expanded='true']:not([class*='cb-']):not([class*='_panelRow']) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 32%, transparent),
+    0 4px 12px color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent);
+}
+
+/* 4) 侧边栏：新会话、面板行、选中态与设置导航 */
+body[data-chuanban-glass='1'] button[class*='_newSession'] {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 130% at 10% 0%, rgba(255, 255, 255, 0.92), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.52));
+  box-shadow: var(--cb-ui-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] button[class*='_newSession']:hover {
+  background:
+    radial-gradient(120% 130% at 10% 0%, rgba(255, 255, 255, 0.98), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.64));
+  box-shadow: var(--cb-ui-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body[data-chuanban-glass='1'] button[class*='_panelRow'] {
+  border-radius: 10px;
+  transition: background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] button[class*='_panelRow']:hover,
+body[data-chuanban-glass='1'] button[class*='_panelRow'][aria-expanded='true'] {
+  background: var(--cb-ui-bg);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] button[class*='_panelRow'][aria-current='page'] {
+  background:
+    radial-gradient(120% 130% at 8% 0%, rgba(255, 255, 255, 0.86), transparent 60%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, rgba(255, 255, 255, 0.86)),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, rgba(255, 255, 255, 0.62))
+    );
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 4px 12px color-mix(in srgb, var(--dsw-alias-state-business-primary) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-business-primary) 30%, rgba(255, 255, 255, 0.7));
+}
+
+body[data-chuanban-glass='1'] button[class*='_navCell'] {
+  border-radius: 12px;
+  transition: background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] button[class*='_navCell']:hover {
+  background: var(--cb-ui-bg);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] button[class*='_navCell'][class*='_active'] {
+  background:
+    radial-gradient(120% 130% at 8% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, rgba(255, 255, 255, 0.84)),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 7%, rgba(255, 255, 255, 0.60))
+    );
+  color: var(--dsw-alias-label-primary);
+  box-shadow:
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-state-business-primary) 13%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, rgba(255, 255, 255, 0.68));
+}
+
+/* 5) 选项卡与分段控件：玻璃轨道 + 乳白高光选中透镜 */
+body[data-chuanban-glass='1'] [role='tablist']:not([class*='_tabStrip']) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.50), rgba(255, 255, 255, 0.24));
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+body[data-chuanban-glass='1'] [role='tablist'] > [class*='_indicator'] {
+  border-color: var(--cb-ui-rim);
+  background: var(--cb-ui-bg-strong);
+  box-shadow:
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 13%, transparent),
+    0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+body[data-chuanban-glass='1'] [role='tab'] {
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] [role='tab'][class*='_tabActive'] {
+  border-radius: 9px;
+  background: var(--cb-ui-bg-strong);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'] button[class*='_filterTab'] {
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--dsw-alias-label-secondary) 94%, transparent);
+  transition: background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] button[class*='_filterTab']:hover {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 50%, transparent);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+body[data-chuanban-glass='1'] button[class*='_filterTab'][aria-pressed='true'],
+body[data-chuanban-glass='1'] button[class*='_filterTab'][class*='_filterTabActive'] {
+  background: var(--cb-ui-bg-strong);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+/* 6) 设置里的外观方块、输入框、搜索栏与卡片 */
+body[data-chuanban-glass='1'] button[class*='_themeCube'] {
+  border-color: transparent;
+  background:
+    radial-gradient(120% 110% at 15% 0%, rgba(255, 255, 255, 0.78), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+  box-shadow: var(--cb-ui-card-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1), border-color 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] button[class*='_themeCube']:hover {
+  background:
+    radial-gradient(120% 110% at 15% 0%, rgba(255, 255, 255, 0.9), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--dsw-alias-label-primary) 11%, transparent),
+    0 2px 5px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  transform: translateY(-1px);
+}
+
+body[data-chuanban-glass='1'] button[class*='_themeCube']:is([aria-pressed='true'], [class*='_selected']) {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, rgba(255, 255, 255, 0.62));
+  background:
+    radial-gradient(120% 110% at 15% 0%, rgba(255, 255, 255, 0.92), transparent 56%),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 17%, rgba(255, 255, 255, 0.9)),
+      color-mix(in srgb, var(--dsw-alias-state-business-primary) 8%, rgba(255, 255, 255, 0.7))
+    );
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--dsw-alias-state-business-primary) 20%, transparent),
+    0 2px 4px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--dsw-alias-state-business-primary) 28%, transparent);
+}
+
+body[data-chuanban-glass='1'] [class*='_searchField'] {
+  border-color: transparent;
+  background: var(--cb-ui-bg);
+  box-shadow: var(--cb-ui-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] [class*='_searchField']:focus-within {
+  background: var(--cb-ui-bg-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, transparent),
+    0 4px 14px color-mix(in srgb, var(--dsw-alias-state-business-primary) 16%, transparent);
+}
+
+body[data-chuanban-glass='1'] input[class*='_input']:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']) {
+  border-color: transparent;
+  background: var(--cb-ui-bg);
+  box-shadow:
+    inset 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 7%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-chuanban-glass='1'] input[class*='_input']:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):focus {
+  background: var(--cb-ui-bg-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-business-primary) 42%, transparent),
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, transparent);
+}
+
+body[data-chuanban-glass='1'] [class*='_searchField'] input[class*='_input'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 让原生卡片（设置卡片、插件卡片、任务卡片、输入框宿主等）统一成牛奶玻璃面 */
+body[data-chuanban-glass='1'] :is(div, li, section, article, label):is([class$='_card'], [class*='_card ']) {
+  border-color: color-mix(in srgb, #ffffff 58%, var(--dsw-alias-border-l2));
+  background: var(--cb-ui-card-bg);
+  box-shadow: var(--cb-ui-card-shadow);
+}
+
+body[data-chuanban-glass='1'] [class$='_card']:has([data-composer-input]) {
+  background:
+    radial-gradient(120% 130% at 10% 0%, rgba(255, 255, 255, 0.86), transparent 58%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow:
+    0 14px 40px color-mix(in srgb, var(--dsw-alias-label-primary) 10%, transparent),
+    0 3px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+}
+
+body[data-chuanban-glass='1'] button[class$='_add'] {
+  background: var(--cb-ui-bg);
+  box-shadow: var(--cb-ui-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] button[class$='_add']:hover {
+  background: var(--cb-ui-bg-strong);
+  box-shadow: var(--cb-ui-shadow-hover);
+  transform: translateY(-1px);
+}
+
+body[data-chuanban-glass='1'] button[class*='_recommendation'],
+body[data-chuanban-glass='1'] button[class*='_entry'] {
+  border: 0;
+  background: var(--cb-ui-card-bg);
+  box-shadow: var(--cb-ui-card-shadow);
+  transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.16s cubic-bezier(0.22, 0.8, 0.26, 1);
+}
+
+body[data-chuanban-glass='1'] button[class*='_recommendation']:hover,
+body[data-chuanban-glass='1'] button[class*='_entry']:hover {
+  background:
+    radial-gradient(120% 110% at 12% 0%, rgba(255, 255, 255, 0.88), transparent 56%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.46));
+  box-shadow:
+    0 12px 30px color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent),
+    0 3px 6px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+  transform: translateY(-1px);
+}
+
+/* 7) 原生菜单 / 浮层：玻璃材质 + 高光边 */
+body[data-chuanban-glass='1'] [role='menu'] > [class*='_material'] {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.52), transparent 56%),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--dsw-alias-bg-layer-1) 78%, transparent),
+      color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent)
+    );
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    0 18px 46px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent),
+    0 4px 12px color-mix(in srgb, var(--dsw-alias-label-primary) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 0 0.5px color-mix(in srgb, #ffffff 55%, var(--dsw-alias-border-l3));
+}
+
+/* 8) 原生复选框 */
+body[data-chuanban-glass='1'] label[class*='_checkbox'] input[type='checkbox'] {
+  border-color: transparent;
+  background: var(--cb-ui-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76), inset 0 0 0 0.5px var(--cb-ui-rim);
+}
+
+body[data-chuanban-glass='1'] label[class*='_checkbox'] input[type='checkbox']:checked,
+body[data-chuanban-glass='1'] label[class*='_checkbox'] input[type='checkbox']:indeterminate {
+  border-color: transparent;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dsw-alias-button-primary-fill) 78%, #ffffff),
+    var(--dsw-alias-button-primary-fill)
+  );
+  box-shadow:
+    0 2px 7px color-mix(in srgb, var(--dsw-alias-button-primary-fill) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+}
+
+/* 9) 深色皮肤批次覆盖 */
+body[data-chuanban-glass='1'][data-ds-dark-theme] [role='tablist']:not([class*='_tabStrip']) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.035));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_newSession'],
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_panelRow'][aria-current='page'],
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_navCell'][class*='_active'] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  color: var(--dsw-alias-label-primary);
+  box-shadow: var(--cb-ui-shadow);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_themeCube'] {
+  background: var(--cb-ui-card-bg);
+  border-color: transparent;
+  box-shadow: var(--cb-ui-card-shadow);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_themeCube']:is([aria-pressed='true'], [class*='_selected']) {
+  border-color: color-mix(in srgb, var(--dsw-alias-state-business-primary) 54%, rgba(255, 255, 255, 0.12));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 26%, rgba(46, 52, 60, 0.82)),
+    color-mix(in srgb, var(--dsw-alias-state-business-primary) 12%, rgba(28, 32, 38, 0.72))
+  );
+  box-shadow:
+    0 8px 22px color-mix(in srgb, var(--dsw-alias-state-business-primary) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] :is(div, li, section, article, label):is([class$='_card'], [class*='_card ']) {
+  border-color: rgba(255, 255, 255, 0.10);
+  background: var(--cb-ui-card-bg);
+  box-shadow: var(--cb-ui-card-shadow);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [class$='_card']:has([data-composer-input]) {
+  background:
+    radial-gradient(120% 130% at 10% 0%, rgba(255, 255, 255, 0.14), transparent 58%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.035));
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 0.5px var(--cb-ui-rim);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_recommendation']:hover,
+body[data-chuanban-glass='1'][data-ds-dark-theme] button[class*='_entry']:hover {
+  background: var(--cb-ui-bg-hover);
+  box-shadow: var(--cb-ui-shadow-hover);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [role='menu'] > [class*='_material'] {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(255, 255, 255, 0.10), transparent 56%),
+    linear-gradient(155deg, rgba(35, 39, 46, 0.82), rgba(22, 25, 30, 0.78));
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.56),
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+body[data-chuanban-glass='1'][data-ds-dark-theme] [class*='_searchField'] input[class*='_input'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_primary'],
+  body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_outline'],
+  body[data-chuanban-glass='1'] :is(button, [role='button'])[class*='_ghost'],
+  body[data-chuanban-glass='1'] button[class*='_recommendation'],
+  body[data-chuanban-glass='1'] button[class*='_entry'],
+  body[data-chuanban-glass='1'] button[class*='_themeCube'],
+  body[data-chuanban-glass='1'] button[class*='_newSession'] {
+    transition: none;
+  }
+
+  body[data-chuanban-glass='1'] :is(button, [role='button']):hover,
+  body[data-chuanban-glass='1'] button[class*='_themeCube']:hover,
+  body[data-chuanban-glass='1'] button[class*='_recommendation']:hover,
+  body[data-chuanban-glass='1'] button[class*='_entry']:hover {
+    transform: none;
+  }
+}
