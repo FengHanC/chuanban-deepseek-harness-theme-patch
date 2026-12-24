@@ -13,9 +13,15 @@ Vendored files:
   - glass-surface.tsx  (verbatim)
   - glass-layer.tsx    (only GlassStyles() changed to return null; the host plugin injects GLASS_CSS
                         once so React 18 does not duplicate the style tag for every glass layer)
+  - glass-gather.ts    (verbatim; page lean used by sweep)
+  - glass-wave-model.ts     (verbatim; sweep wave model)
+  - glass-wave-renderer.ts  (verbatim; sweep wave WebGL renderer)
+  - glass-sweep.ts     (verbatim; sweepPage / sweepFrom / SWEEP / SWEEP_CSS page transition)
 Added entry:
-  - index.ts (re-exports GlassLayer / GlassStyles / GLASS_CSS / GlassSurfaceProvider)
+  - index.ts (re-exports GlassLayer / GlassStyles / GLASS_CSS / GlassSurfaceProvider and
+              sweepPage / sweepFrom / SWEEP / SWEEP_CSS)
 
-Only the zero-dependency WebGL2 glass engine and GlassLayer rendering subset are used;
-interactive components that depend on @ui-sdk/*, Radix UI and Tailwind CSS are not vendored.
+Only the zero-dependency WebGL2 glass engine, GlassLayer rendering subset and the standalone
+page-sweep transition are used; interactive components that depend on @ui-sdk/*, Radix UI and
+Tailwind CSS are not vendored.
 Generated bundle: src/vendor/liquid-glass.bundle.js (built by `bun scripts/build-vendor.mjs`).
